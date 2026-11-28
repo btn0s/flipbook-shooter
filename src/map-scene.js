@@ -117,8 +117,8 @@ function propBatch(scene, models, walls) {
 function makeBuilder(scene, walls, plaster, normal) {
   const materials = new Map();
   const batches = new Map();
-  function box(x, base, z, w, h, d, color, map = null, tile = 2.7) {
-    const key = color + "-" + (map?.uuid || "");
+  function box(x, base, z, w, h, d, color, map = null, tile = 2.7, surface = "stone") {
+    const key = surface + "-" + color + "-" + (map?.uuid || "");
     if (!materials.has(key))
       materials.set(
         key,
@@ -151,6 +151,7 @@ function makeBuilder(scene, walls, plaster, normal) {
   function flush() {
     for (const [key, geometries] of batches) {
       const mesh = new T.Mesh(mergeGeometries(geometries), materials.get(key));
+      mesh.userData.surface = key.split("-")[0];
       mesh.castShadow = mesh.receiveShadow = true;
       scene.add(mesh);
       walls.push(mesh);
@@ -402,7 +403,7 @@ function blockoutScene(scene, map) {
     const color = c.kind === "gallery" || c.kind === "gallery-stair" ? 0x9baeb0 :
       c.kind === "gallery-wall" ? 0xa2afb1 : c.walkable ? 0xc4b38b : siteB ? 0x819ca8 :
       c.h < 2 ? 0x9b9e9d : c.kind === "town-edge" ? 0x939a9c : 0xc2c4c4;
-    box(c.x, c.base, c.z, c.w, c.h, c.d, color, grid, 1);
+    box(c.x, c.base, c.z, c.w, c.h, c.d, color, grid, 1,c.surface);
   }
   flush();
   for (const s of map.sites) {

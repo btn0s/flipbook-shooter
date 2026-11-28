@@ -1,4 +1,4 @@
-import { breakMaterials } from "../src/breakables.js";
+import { breakMaterials, shardRay, unsupportedGlass } from "../src/breakables.js";
 import { floorAt, stepHeight, walkFloor, blocksBody, mapObstacles, ceilingAt } from "../src/walk-surfaces.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -35,7 +35,7 @@ const actions = new Set([
 ]);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 
-function rayBox(origin, direction, bounds, limit) {
+function rayBox(origin, direction, bounds, limit, cover) {
   let near = 0,
     far = limit;
   for (let i = 0; i < 3; i++) {
@@ -53,7 +53,7 @@ function rayBox(origin, direction, bounds, limit) {
       if (near > far) return Infinity;
     }
   }
-  return near;
+  return cover?.bit ? shardRay(cover,origin,direction,near,far) : near;
 }
 
 export class Match {
@@ -61,6 +61,8 @@ export class Match {
     this.map = getMap(mapId);
     this.floors = this.map.floors ?? [];
     this.panelHits = {};
+    this.glassMasks = {};
+    this.woodScars = {};
     this.refreshCover();
     this.players = new Map();
     this.phase = "waiting";
@@ -76,38 +78,60 @@ export class Match {
 
   refreshCover() {
     this.covers = this.map.covers.filter(c =>
-      !c.panel || (this.panelHits[c.panel] ?? 0) < breakMaterials[c.material].hits);
+      !c.panel || (c.bit ? !(this.glassMasks[c.panel] & c.bit) :
+        (this.panelHits[c.panel] ?? 0) < breakMaterials[c.material].hits));
     this.coverBoxes = this.covers.map(({x,z,w,h,d,base=0}) =>
       [x-w/2, base, z-d/2, x+w/2, base+h, z+d/2]);
     this.obstacles = mapObstacles(this.covers);
-    this.overheads = this.obstacles.filter(b => b.base > 0);
+    this.overheads = this.obstacles.filter(b => b.base > 0 || b.shard);
     this.panels = this.covers.filter(c => c.panel);
   }
 
-  damagePanel(panel, hits, position) {
-    const limit = breakMaterials[panel.material].hits;
-    const damage = Math.min(limit, (this.panelHits[panel.panel] ?? 0) + hits);
-    this.panelHits[panel.panel] = damage;
-    const broken = damage === limit;
-    this.events.push({kind:"panel", panel:panel.panel, broken, position, round:this.round});
-    if (broken) this.refreshCover();
+  damagePanel(target, type, position, direction) {
+    const panel = target.pane ?? target;
+    const id = panel.panel;
+    let broken, removed = 0;
+    if (panel.material === "glass") {
+      const remaining = this.panels.filter(c => c.panel === id);
+      const radius = type === "melee" ? .85 : .45;
+      for (const c of remaining) {
+        const u = c.polygon.reduce((n,p)=>n+p[0],0)/3;
+        const y = c.polygon.reduce((n,p)=>n+p[1],0)/3;
+        if (type === "blast" || c === target ||
+          Math.hypot(u-position[c.axis],y-position[1]) < radius) removed |= c.bit;
+      }
+      removed |= unsupportedGlass(remaining,removed);
+      this.glassMasks[id] = (this.glassMasks[id] ?? 0) | removed;
+      broken = remaining.every(c => removed & c.bit);
+      if (broken) this.panelHits[id] = 1;
+      this.refreshCover();
+    } else {
+      const limit = breakMaterials[panel.material].hits;
+      const damage = type === "blast" ? limit : type === "melee" ? 2 : 1;
+      this.panelHits[id] = Math.min(limit,(this.panelHits[id] ?? 0)+damage);
+      broken = this.panelHits[id] === limit;
+      if (broken) {
+        delete this.woodScars[id];
+        this.refreshCover();
+      } else (this.woodScars[id] ??= []).push(position);
+    }
+    this.events.push({kind:"panel", panel:id, broken, removed, position, direction, round:this.round});
   }
 
   blastPanels(g) {
     const exposed = [];
-    for (const panel of this.panels) {
+    for (const panel of new Set(this.panels.map(c => c.pane ?? c))) {
       const x = clamp(g.x, panel.x-panel.w/2, panel.x+panel.w/2);
       const y = clamp(g.y, panel.base, panel.base+panel.h);
       const z = clamp(g.z, panel.z-panel.d/2, panel.z+panel.d/2);
       const d = Math.hypot(x-g.x,y-g.y,z-g.z);
       if (d >= 4.5) continue;
       const dir = d ? [(x-g.x)/d,(y-g.y)/d,(z-g.z)/d] : [0,0,0];
-      if (this.coverBoxes.some((box,i) => this.covers[i] !== panel &&
-        rayBox([g.x,g.y,g.z],dir,box,d) < d)) continue;
-      exposed.push([panel,[x,y,z]]);
+      if (this.coverBoxes.some((box,i) => this.covers[i].panel !== panel.panel &&
+        rayBox([g.x,g.y,g.z],dir,box,d,this.covers[i]) < d)) continue;
+      exposed.push([panel,[x,y,z],dir]);
     }
-    for (const [panel, position] of exposed)
-      this.damagePanel(panel, breakMaterials[panel.material].hits, position);
+    for (const [panel,position,dir] of exposed) this.damagePanel(panel,"blast",position,dir);
   }
 
   spawn(p, now) {
@@ -171,6 +195,8 @@ export class Match {
   start(now) {
     this.round++;
     this.panelHits = {};
+    this.glassMasks = {};
+    this.woodScars = {};
     this.refreshCover();
     this.attacking = this.round % 2 ? "opposition" : "usa";
     this.phase = "ready";
@@ -297,12 +323,16 @@ export class Match {
       c = Math.cos(p.pitch);
     const dir = [-Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c];
     let reach = clamp(m.range, 0, melee ? 2 : 100);
-    let cover;
+    let cover, contactBox;
+    const groundDistance = dir[1]<0 ? -origin[1]/dir[1] : Infinity;
+    const groundHit = this.map.graybox && groundDistance <= reach;
+    if (groundHit) reach = groundDistance;
     for (let i = 0; i < this.coverBoxes.length; i++) {
-      const hit = rayBox(origin, dir, this.coverBoxes[i], reach);
+      const hit = rayBox(origin, dir, this.coverBoxes[i], reach, this.covers[i]);
       if (hit <= reach) {
         reach = hit;
         cover = this.covers[i];
+        contactBox = this.coverBoxes[i];
       }
     }
     let victim;
@@ -320,8 +350,23 @@ export class Match {
         victim = q;
       }
     }
+    let impact;
+    if (this.map.graybox && !victim && !cover?.panel && (cover || groundHit)) {
+      const position = origin.map((v,i)=>v+dir[i]*reach);
+      const normal = [0,1,0];
+      if (contactBox) {
+        let nearest=Infinity;
+        for (let axis=0;axis<3;axis++) {
+          const side=dir[axis]>0 ? -1 : 1;
+          const delta=Math.abs(position[axis]-contactBox[axis+(side>0 ? 3 : 0)]);
+          if (delta>=nearest)continue;
+          nearest=delta;normal.fill(0);normal[axis]=side;
+        }
+      }
+      impact={position,normal,surface:cover?.surface ?? "stone"};
+    }
     this.events.push({
-      kind: melee ? "slash" : "shot",
+      kind: melee ? "slash" : "shot", impact,
       sequence: Number.isInteger(m.sequence) ? m.sequence & 65535 : 0,
       weapon: p.weapon,
       id: p.id,
@@ -329,7 +374,7 @@ export class Match {
       end: origin.map((v, i) => v + dir[i] * Math.min(60, reach)),
     });
     if (!victim && cover?.panel)
-      this.damagePanel(cover, 1, origin.map((v,i) => v + dir[i]*reach));
+      this.damagePanel(cover, melee ? "melee" : "bullet", origin.map((v,i) => v + dir[i]*reach),dir);
     if (this.phase === "waiting") return;
     if (victim && victim.team !== p.team)
       this.hurt(
@@ -369,8 +414,8 @@ export class Match {
       const origin = [g.x,g.y,g.z];
       const direction = len ? [dx/len,dy/len,dz/len] : [0,0,0];
       let contact = Infinity, hitBox;
-      for (const box of this.coverBoxes) {
-        const t = len ? rayBox(origin,direction,box,len) : Infinity;
+      for (const [i,box] of this.coverBoxes.entries()) {
+        const t = len ? rayBox(origin,direction,box,len,this.covers[i]) : Infinity;
         if (t < contact) { contact = t; hitBox = box; }
       }
       const travel = hitBox ? Math.max(0,contact-.002) : len;
@@ -399,12 +444,12 @@ export class Match {
         if (
           d < 4.5 &&
           !this.coverBoxes.some(
-            (box) =>
+            (box,i) =>
               rayBox(
                 [g.x, g.y, g.z],
                 [(p.x - g.x) / d, (p.y - 0.6 - g.y) / d, (p.z - g.z) / d],
                 box,
-                d,
+                d,this.covers[i],
               ) < d,
           )
         )
@@ -564,6 +609,8 @@ export class Match {
     return {
       map: this.map.id,
       panelHits: { ...this.panelHits },
+      glassMasks: { ...this.glassMasks },
+      woodScars: Object.fromEntries(Object.entries(this.woodScars).map(([id,marks])=>[id,[...marks]])),
       phase: this.phase,
       round: this.round,
       attacking: this.attacking,

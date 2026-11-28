@@ -6,13 +6,16 @@ import { touchesFootprint } from "./quarry.js";
 export class Player {
   constructor(camera, obstacles, footprints = [], floors = []) {
     this.camera = camera;
-    this.obstacles = obstacles;
+    this.setObstacles(obstacles);
     this.footprints = footprints;
     this.floors = floors;
-    this.overheads = obstacles.filter(b => b.base > 0);
     this.keys = new Set();
     this.velocity = new Vector2();
     this.reset();
+  }
+  setObstacles(obstacles) {
+    this.obstacles = obstacles;
+    this.overheads = obstacles.filter(b => b.base > 0 || b.shard);
   }
   reset() {
     this.keys.clear();

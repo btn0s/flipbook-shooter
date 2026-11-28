@@ -122,15 +122,69 @@ test("Spice Court shutters stop the breaking shot, then open for movement and fi
   assert.ok(match.panels.some(c=>c.panel==="west-gate"));
 });
 
-test("glass shatters on one contact and nearby blasts respect solid walls", () => {
+test("glass loses the struck area and nearby blasts respect solid walls", () => {
   const match = new Match("spice-court");
   const a = match.join("opposition",1000);
   Object.assign(a,{x:26.8,z:7.25});
   match.attack(a,{...a,weapon:"knife",action:"slash",range:2},2000);
-  assert.equal(match.snapshot(2000).panelHits["hall-glass"],1);
+  const mask=match.snapshot(2000).glassMasks["hall-glass"];
+  assert.ok(mask>0 && mask<0xffffff);
+  assert.ok(match.panels.some(c=>c.panel==="hall-glass"));
   const other = new Match("spice-court");
   other.blastPanels({x:29,y:1.4,z:8}); // inside the hall's solid east frontage
   assert.deepEqual(other.panelHits,{});
   other.blastPanels({x:26.8,y:1.4,z:8});
   assert.deepEqual(other.panelHits,{"hall-glass":1});
+});
+
+
+test("a shot through a glass hole reaches the player behind it and surviving glass still blocks",()=>{
+  const match=new Match("spice-court");
+  const a=match.join("opposition",1000), d=match.join("usa",1000);
+  match.tick(4000);
+  Object.assign(a,{x:26.8,z:7.3});Object.assign(d,{x:26.8,z:4.8});
+  const shot=t=>match.attack(a,{...a,action:"fire",yaw:0,pitch:0,range:100},t);
+  shot(4100);
+  const mask=match.snapshot(4100).glassMasks["hall-glass"];
+  assert.ok(mask>0 && mask<0xffffff);
+  assert.equal(d.hp,100);
+  shot(4300);
+  assert.equal(d.hp,65);
+  assert.equal(match.snapshot(4300).glassMasks["hall-glass"],mask);
+  a.x=d.x=27.84;shot(4500);
+  assert.equal(d.hp,65);
+  assert.notEqual(match.snapshot(4500).glassMasks["hall-glass"],mask);
+  match.start(4700);
+  assert.deepEqual(match.snapshot(4700).glassMasks,{});
+});
+
+test("an opening must clear the player's body before it becomes a passage",()=>{
+  const m=new Match("spice-court"), p=m.join("opposition",1000);
+  const x=26.8,z=6.045;
+  Object.assign(p,{x,z:6.85});
+  m.attack(p,{...p,action:"fire",range:100},2000);
+  const cross=now=>m.pose(p,{...p,x,z:5.25},now);
+  cross(2300);
+  assert.equal(p.z,6.85);
+  for(const cell of [...m.panels]) {
+    if(!cell.bit || !m.panels.includes(cell))continue;
+    const [u,y]=cell.polygon.reduce(([u,y],[a,b])=>[u+a/3,y+b/3],[0,0]);
+    if(y<2.5 && Math.abs(x-u)<.95)m.damagePanel(cell,"melee",[u,y,z],[0,0,-1]);
+  }
+  assert.ok(m.panels.some(c=>c.bit));
+  cross(2600);
+  assert.equal(p.z,5.25);
+});
+
+test("a shutter keeps the contact location through snapshots and clears its marks on reset",()=>{
+  const m=new Match("spice-court"),p=m.join("opposition",1000);
+  Object.assign(p,{x:-10.3,z:39.4,yaw:Math.PI/2});
+  m.attack(p,{...p,weapon:"knife",action:"slash",range:2},2000);
+  const state=m.snapshot(2000);
+  assert.equal(state.panelHits["west-gate"],2);
+  const [[x,y,z]]=state.woodScars["west-gate"];
+  assert.ok(Math.abs(x+11.91)<.001 && y===p.y && z===p.z);
+  assert.deepEqual(m.snapshot(2100).woodScars,state.woodScars);
+  m.start(3000);
+  assert.deepEqual(m.snapshot(3000).woodScars,{});
 });

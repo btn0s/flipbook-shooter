@@ -134,7 +134,11 @@ export class ShotEffects {
       .clone()
       .applyNormalMatrix(this.normalMatrix.getNormalMatrix(this.matrix));
     if (normal.dot(incoming) > 0) normal.negate();
-    const at = hit.point.clone().addScaledVector(normal, 0.012);
+    this.surfaceImpact(hit.point,normal,surface,plate);
+  }
+
+  surfaceImpact(point,normal,surface,plate=false) {
+    const at = point.clone().addScaledVector(normal, 0.012);
     if (!plate) {
       const { object } = this.marks.spawn(at, 18);
       object.quaternion.setFromUnitVectors(faceOut, normal);
@@ -210,37 +214,59 @@ export class ShotEffects {
     if (hit && !hit.avatar && !hit.object.userData.panel) this.impact(hit, ray.direction, plate);
   }
 
-  fragments(panel, position, broken) {
-    if (!this.chips) {
-      const mesh = new T.InstancedMesh(new T.TetrahedronGeometry(1),
-        new T.MeshStandardMaterial({roughness:.67}),24);
-      mesh.count = 0;
-      mesh.frustumCulled = false;
+  fragments(piece,event) {
+    const {c,cells} = piece;
+    const glass = c.material === "glass";
+    this.chips ??= new Map();
+    let pool = this.chips.get(c.material);
+    if (!pool) {
+      const geo = glass ? new T.TetrahedronGeometry(1) : new T.BoxGeometry(1,1,1);
+      if (!glass) {
+        const verts=geo.attributes.position;
+        for (let i=0;i<verts.count;i++) {
+          // Split the board across the grain, leaving one long torn edge.
+          const x=verts.getX(i), y=verts.getY(i), z=verts.getZ(i);
+          verts.setX(i,x+(x>0 ? .32*y+.18*z : -.12*y));
+        }
+        geo.computeVertexNormals();
+      }
+      const mesh = new T.InstancedMesh(geo,new T.MeshStandardMaterial({
+        color:breakMaterials[c.material].debris,roughness:glass ? .2 : .92,
+        metalness:glass ? .22 : 0,
+      }),32);
+      mesh.count=0; mesh.frustumCulled=false;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       this.scene.add(mesh);
-      this.chips = {mesh,cursor:0,slots:Array.from({length:24},() => ({
-        object:new T.Object3D(), velocity:new T.Vector3(), color:new T.Color(), life:0,
+      pool={mesh,cursor:0,slots:Array.from({length:32},()=>({
+        object:new T.Object3D(),velocity:new T.Vector3(),life:0,
       }))};
+      this.chips.set(c.material,pool);
     }
-    const glass = panel.material === "glass";
-    const center = new T.Vector3(...position);
-    const count = broken ? 12 : 3;
-    for (let i=0; i<count; i++) {
-      const at = center.clone();
-      if (broken) {
-        at.set(panel.x+random(-.48,.48)*panel.w,panel.base+random(.1,.94)*panel.h,
-          panel.z+random(-.48,.48)*panel.d);
+    const removed = cells?.filter(s=>s.bit & event.removed);
+    const big = event.broken || glass;
+    const count = glass ? Math.min(18,3+(removed?.length ?? 1)*3) : big ? 11 : 4;
+    const incoming = new T.Vector3(...(event.direction ?? [0,0,0]));
+    for(let i=0;i<count;i++) {
+      const chip=pool.slots[pool.cursor];
+      pool.cursor=(pool.cursor+1)%pool.slots.length;
+      const p=chip.object.position;
+      p.set(...event.position);
+      if (removed?.length) {
+        const cell=removed[i%removed.length], uv=cell.polygon;
+        const u=(uv[0][0]+uv[1][0]+uv[2][0])/3;
+        p.y=(uv[0][1]+uv[1][1]+uv[2][1])/3;
+        if(cell.axis===0)p.x=u;else p.z=u;
+      } else if (event.broken) {
+        p.set(c.x+random(-.4,.4)*c.w,c.base+c.h*(i+.5)/count,c.z+random(-.4,.4)*c.d);
       }
-      const chip = this.chips.slots[this.chips.cursor];
-      this.chips.cursor = (this.chips.cursor+1) % this.chips.slots.length;
-      chip.object.position.copy(at);
-      chip.color.setHex(breakMaterials[panel.material].debris);
-      chip.life = random(.35,.66);
-      const size = broken ? random(.10,.24) : random(.04,.09);
-      chip.object.scale.set(size, size*(glass ? .8 : .18), size*.22);
-      chip.object.rotation.set(random(0,3),random(0,3),random(0,3));
-      chip.velocity.set(random(-1.5,1.5),random(.3,1.8),random(-1.5,1.5));
-      chip.spin = random(-8,8);
+      chip.life=big ? random(2.2,3.7) : random(.55,.95);
+      chip.rest=false;
+      const size=big ? random(.18,.36) : random(.05,.11);
+      chip.object.scale.set(size*(glass ? 1 : 2.8),size*(glass ? .92 : .5),size*.14);
+      chip.object.rotation.set(random(-.4,.4),c.w>c.d ? 0 : Math.PI/2,random(-.65,.65));
+      chip.velocity.copy(incoming).multiplyScalar(random(.7,2.8));
+      chip.velocity.x+=random(-1.3,1.3); chip.velocity.y+=random(.5,2.5);chip.velocity.z+=random(-1.3,1.3);
+      chip.spin=random(-9,9);
     }
   }
 
@@ -308,26 +334,29 @@ export class ShotEffects {
       slot.object.position.addScaledVector(slot.velocity, step);
       slot.object.material.opacity = 1 - t;
     });
-    if (this.chips) {
-      const {mesh,slots} = this.chips;
-      let count = 0;
-      for (const chip of slots) {
-        if (chip.life <= 0) continue;
-        chip.life -= dt;
-        chip.velocity.y -= 9*dt;
-        chip.object.position.addScaledVector(chip.velocity,dt);
-        if (chip.object.position.y < .03) { chip.life = 0; continue; }
-        chip.object.rotateZ(chip.spin*dt);
-        chip.object.updateMatrix();
-        mesh.setMatrixAt(count,chip.object.matrix);
-        mesh.setColorAt(count,chip.color);
-        count++;
+    if (this.chips) for(const {mesh,slots} of this.chips.values()) {
+      let count=0;
+      for(const chip of slots) {
+        if(chip.life<=0)continue;
+        chip.life-=dt;
+        if(!chip.rest) {
+          chip.velocity.y-=12*dt;
+          chip.object.position.addScaledVector(chip.velocity,dt);
+          chip.object.rotateZ(chip.spin*dt);
+          if(chip.object.position.y<.025) {
+            chip.object.position.y=.025;
+            chip.velocity.y*=-.29;chip.velocity.x*=.58;chip.velocity.z*=.58;
+            if(chip.velocity.y<.65) {
+              chip.rest=true;
+              chip.object.rotation.set(Math.PI/2,0,chip.object.rotation.y+chip.object.rotation.z);
+            }
+          }
+        }
+        if(chip.life<.25)chip.object.scale.multiplyScalar(Math.max(0,1-8*dt));
+        chip.object.updateMatrix();mesh.setMatrixAt(count++,chip.object.matrix);
       }
-      mesh.count = count;
-      if (count) {
-        mesh.instanceMatrix.needsUpdate = true;
-        mesh.instanceColor.needsUpdate = true;
-      }
+      mesh.count=count;
+      if(count)mesh.instanceMatrix.needsUpdate=true;
     }
     this.shells.advance(dt, (slot, t, step) => {
       if (slot.rest) return;

@@ -1,3 +1,4 @@
+import { shardCeiling, shardTouchesBody } from "./breakables.js";
 export const stepHeight = 0.24;
 
 // Solid stair treads obstruct from below. Suspended slabs can support someone
@@ -35,8 +36,9 @@ export function canClimb(surfaces, fromX, fromZ, feet, x, z) {
 export function ceilingAt(overheads,x,z,feet,radius) {
   let ceiling = Infinity;
   for (const c of overheads) {
-    if (c.base > feet && Math.abs(x-c.x) < c.halfX+radius && Math.abs(z-c.z) < c.halfZ+radius)
-      ceiling = Math.min(ceiling,c.base);
+    if(Math.abs(x-c.x) >= c.halfX+radius || Math.abs(z-c.z) >= c.halfZ+radius) continue;
+    const underside=c.shard ? shardCeiling(c.shard,x,z,radius) : c.base;
+    if(underside>feet)ceiling=Math.min(ceiling,underside);
   }
   return ceiling;
 }
@@ -45,14 +47,15 @@ export function ceilingAt(overheads,x,z,feet,radius) {
 // cut down under the upstairs rooms can be crossed at deck height.
 export function mapObstacles(covers) {
   return covers.filter(c => !c.walkable || c.base).map(c => ({
-    x:c.x, z:c.z, halfX:c.w/2, halfZ:c.d/2, base:c.base || (c.kind === "gallery-base" ? 0 : undefined),
-    top:(c.base ?? 0)+c.h, slab:!!c.walkable, panel:c.panel,
+    x:c.x, z:c.z, halfX:c.w/2, halfZ:c.d/2, base:c.base || (c.kind === "gallery-base" || c.bit ? 0 : undefined),
+    top:(c.base ?? 0)+c.h, slab:!!c.walkable, panel:c.panel, bit:c.bit, shard:c.bit ? c : undefined,
   }));
 }
 
 export function blocksBody(obstacles,x,z,feet,height,radius) {
   return obstacles.some(b =>
     Math.abs(x-b.x) < b.halfX+radius && Math.abs(z-b.z) < b.halfZ+radius &&
+    (!b.shard || shardTouchesBody(b.shard,x,z,feet,height,radius)) &&
     (b.base === undefined || (feet+height > b.base+.001 &&
       feet+(b.slab ? stepHeight : 0) < b.top-.001)));
 }

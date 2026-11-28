@@ -1,3 +1,4 @@
+import { shardRay } from "./breakables.js";
 // Gains apply to the dry Lumina masters. Distances are
 // world meters. Each class has its own near field and audible extent.
 const profiles = {
@@ -46,7 +47,7 @@ function behindCover(a, b, blocks) {
         exit = Math.min(exit, Math.max(t, u));
       }
     }
-    if (enter < exit) return true;
+    if (enter < exit && (!c.bit || shardRay(c,a,b.map((v,i)=>v-a[i]),enter,exit) !== Infinity)) return true;
   }
   return false;
 }

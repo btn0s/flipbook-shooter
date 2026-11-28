@@ -1,69 +1,137 @@
 import * as T from "three/webgpu";
 import { breakMaterials } from "./breakables.js";
 
-// The same three swatches are reused by every shutter, including late joins.
-function woodFinish(damage) {
+function shutter(panel) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
+  canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#e1c5a3";
-  ctx.fillRect(0,0,128,128);
-  for (let y=0; y<128; y+=24) {
-    ctx.fillStyle="#705f50"; ctx.fillRect(0,y,128,2);
-    ctx.fillStyle="#f1dbc0"; ctx.fillRect(0,y+2,128,1);
-    ctx.fillStyle="#7b7063";
-    for (const x of [6,121]) ctx.fillRect(x,y+9,2,2);
-  }
-  for (let i=0; i<damage*4; i++) {
-    const x=12+(i*37)%81, y=8+(i*31)%109;
-    ctx.fillStyle="#62503e"; ctx.beginPath(); ctx.moveTo(x-10,y);
-    ctx.lineTo(x+2,y-2); ctx.lineTo(x+26,y-1); ctx.lineTo(x+4,y+1);
-    ctx.lineTo(x-5,y+4); ctx.closePath(); ctx.fill();
-  }
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
-  return new T.MeshStandardMaterial({map:texture,color:breakMaterials.wood.color,roughness:.94});
+  const geometry = new T.BoxGeometry(panel.w,panel.h,panel.d);
+  const {position,uv} = geometry.attributes;
+  const acrossX = panel.w >= panel.d, width = Math.max(panel.w,panel.d);
+  for (let i=0;i<uv.count;i++) {
+    const u = acrossX ? position.getX(i) : position.getZ(i);
+    uv.setXY(i,.5+u/width,.5+position.getY(i)/panel.h);
+  }
+  const mesh = new T.Mesh(geometry,new T.MeshStandardMaterial({
+    map:texture,color:breakMaterials.wood.color,roughness:.94,
+  }));
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.position.set(panel.x,panel.base+panel.h/2,panel.z);
+  function paint(marks) {
+    ctx.fillStyle="#e1c5a3"; ctx.fillRect(0,0,256,256);
+    for (let y=0;y<256;y+=48) {
+      ctx.fillStyle="#705f50"; ctx.fillRect(0,y,256,3);
+      ctx.fillStyle="#f1dbc0"; ctx.fillRect(0,y+3,256,2);
+      ctx.fillStyle="#7b7063"; for(const x of [12,241])ctx.fillRect(x,y+18,4,4);
+    }
+    for(const [i,[x,y,z]] of marks.entries()) {
+      const u=(.5+(acrossX ? x-panel.x : z-panel.z)/width)*256;
+      const v=(1-(y-panel.base)/panel.h)*256;
+      ctx.save();ctx.translate(u,v);ctx.rotate(i%2 ? -.08 : .06);
+      for(const [color,size] of [["#f6d29a",1.24],["#50382a",1],["#291e18",.48]]) {
+        ctx.save();ctx.scale(size,size);ctx.fillStyle=color;ctx.beginPath();
+        for(const [j,[a,b]] of [[-31,2],[-6,-2],[-12,-5],[5,-3],[21,-5],[8,0],[29,1],[4,3],[-7,6],[-3,2]].entries())
+          if(j)ctx.lineTo(a,b);else ctx.moveTo(a,b);
+        ctx.closePath();ctx.fill();ctx.restore();
+      }
+      ctx.restore();
+    }
+    texture.needsUpdate=true;
+  }
+  paint([]);
+  return {mesh,paint};
 }
 
-export function panelView(scene, map, walls) {
-  const panels = map.covers.filter(c => c.panel);
-  if (!panels.length) return;
-  const wood = Array.from({length:breakMaterials.wood.hits},(_,i) => woodFinish(i));
-  const glass = new T.MeshStandardMaterial({
-    color:breakMaterials.glass.color,transparent:true,opacity:.48,roughness:.23,depthWrite:false,
-  });
-  const unit = new T.BoxGeometry(1,1,1);
-  const pieces = new Map();
-  for (const c of panels) {
-    const mesh = new T.Mesh(unit,c.material === "glass" ? glass : wood[0]);
-    mesh.position.set(c.x,c.base+c.h/2,c.z);
-    mesh.scale.set(c.w,c.h,c.d);
-    mesh.castShadow = c.material !== "glass";
-    mesh.receiveShadow = true;
-    mesh.userData.panel = c.panel;
-    mesh.userData.surface = c.material;
-    scene.add(mesh);
-    walls.push(mesh);
-    pieces.set(c.panel,{c,mesh,hits:0});
+function glassPane(cells) {
+  const pane=cells[0].pane, acrossX=cells[0].axis===0;
+  const mesh=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({
+    color:breakMaterials.glass.color,transparent:true,opacity:.46,roughness:.23,depthWrite:false,
+  }));
+  const cracks=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({
+    color:0xd7efef,transparent:true,opacity:.67,depthWrite:false,
+  }));
+  cracks.renderOrder=2; mesh.add(cracks);
+  const depth=(acrossX ? pane.d : pane.w)/2;
+  const vertex=([u,y],offset)=>acrossX ? [u,y,pane.z+offset] : [pane.x-offset,y,u];
+  // Neighbours share endpoint objects in the authored fracture mesh.
+  const neighbors=cells.map(c=>c.polygon.map((a,i)=>{
+    const b=c.polygon[(i+1)%3];
+    return cells.find(n=>n!==c && n.polygon.includes(a) && n.polygon.includes(b));
+  }));
+  function rebuild(mask) {
+    const faces=[], lines=[];
+    for (const [i,c] of cells.entries()) {
+      if(mask & c.bit)continue;
+      const front=c.polygon.map(p=>vertex(p,depth)), back=c.polygon.map(p=>vertex(p,-depth));
+      faces.push(...front.flat(),...back.slice().reverse().flat());
+      for(let j=0;j<3;j++){
+        const k=(j+1)%3,n=neighbors[i][j];
+        if(!n || (mask & n.bit)) faces.push(...front[j],...back[j],...front[k],...front[k],...back[j],...back[k]);
+        if(n && (mask & n.bit)) {
+          const a=c.polygon[j], b=c.polygon[k], tip=c.polygon[(k+1)%3];
+          const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+          const root=mix(a,b,.36), bend=mix(root,tip,.28);
+          const end=mix(mix(a,b,.57),tip,.77);
+          for(const side of [-1,1]) {
+            const segment=(p,q)=>lines.push(...vertex(p,side*(depth+.002)),...vertex(q,side*(depth+.002)));
+            segment(a,b);segment(root,bend);segment(bend,end);
+            segment(bend,mix(mix(a,b,.15),tip,.52));
+          }
+        }
+      }
+    }
+    for(const [obj,values] of [[mesh,faces],[cracks,lines]]) {
+      obj.geometry.dispose();
+      obj.geometry=new T.BufferGeometry();
+      obj.geometry.setAttribute("position",new T.Float32BufferAttribute(values,3));
+      if(obj===mesh && values.length)obj.geometry.computeVertexNormals();
+      obj.visible=values.length>0;
+    }
+    mesh.layers.set(mesh.visible ? 0 : 1);
+  }
+  rebuild(0);
+  return {mesh,rebuild,cells};
+}
+
+export function panelView(scene,map,walls) {
+  const panels=map.covers.filter(c=>c.panel);
+  if(!panels.length)return;
+  const pieces=new Map();
+  for(const cell of panels) {
+    if(pieces.has(cell.panel))continue;
+    const c=cell.pane ?? cell;
+    const view=cell.bit ? glassPane(panels.filter(s=>s.panel===c.panel)) : shutter(c);
+    view.mesh.userData.panel=c.panel;
+    view.mesh.userData.surface=c.material;
+    scene.add(view.mesh);walls.push(view.mesh);
+    pieces.set(c.panel,{...view,c,mask:0,scars:"[]"});
   }
   return {
     pieces,
-    apply(hits) {
-      let solidityChanged = false;
-      for (const [id,piece] of pieces) {
-        const damage = hits[id] ?? 0;
-        if (damage === piece.hits) continue;
-        piece.hits = damage;
-        const {mesh,c} = piece;
-        const intact = damage < breakMaterials[c.material].hits;
-        solidityChanged ||= mesh.visible !== intact;
-        mesh.visible = intact;
-        // Three's raycaster still intersects invisible meshes on its active layer.
-        mesh.layers.set(intact ? 0 : 1);
-        if (intact && c.material === "wood") mesh.material = wood[damage];
+    apply(hits,masks={},scars={}) {
+      let changed=false;
+      for(const [id,p] of pieces) {
+        if(p.rebuild) {
+          const mask=masks[id] ?? (hits[id] ? 0xffffff : 0);
+          if(mask!==p.mask){p.rebuild(mask);p.mask=mask;changed=true;}
+          continue;
+        }
+        const intact=(hits[id] ?? 0)<breakMaterials.wood.hits;
+        changed ||= p.mesh.visible!==intact;
+        p.mesh.visible=intact;p.mesh.layers.set(intact ? 0 : 1);
+        const marks=scars[id] ?? [];
+        if(!marks.length && p.scars==="[]")continue;
+        const key=JSON.stringify(marks);
+        if(key!==p.scars){p.paint(marks);p.scars=key;}
       }
-      return solidityChanged;
+      return changed;
     },
-    solid(c) { return !c.panel || pieces.get(c.panel).mesh.visible; },
+    solid(c) {
+      if(!c.panel)return true;
+      const p=pieces.get(c.panel);
+      return c.bit ? !(p.mask & c.bit) : p.mesh.visible;
+    },
   };
 }

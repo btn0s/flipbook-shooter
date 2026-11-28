@@ -222,8 +222,8 @@ async function boot() {
   }
   function receive(s,p) {
     if (!p) return;
-    if (range.panels?.apply(s.panelHits ?? {})) {
-      player.obstacles = range.obstacles.filter(c => range.panels.solid(c));
+    if (range.panels?.apply(s.panelHits ?? {},s.glassMasks,s.woodScars)) {
+      player.setObstacles(range.obstacles.filter(c => range.panels.solid(c)));
       soundscape.blocks = acousticCover.filter(c => range.panels.solid(c));
     }
     if (s.round!==lastRound || (!self?.alive && p.alive)) {
@@ -247,10 +247,14 @@ async function boot() {
         const piece = range.panels?.pieces.get(e.panel);
         if (piece) {
           const [x,y,z] = e.position;
-          effects.fragments(piece.c, e.position, e.broken);
+          effects.fragments(piece,e);
           soundscape.play({sample:piece.c.material+"-break", voice:"handling", x,y,z,
-            level:e.broken ? 1.15 : .64, sequence:s.panelHits[e.panel]});
+            level:e.broken ? 1.15 : .64, sequence:s.panelHits[e.panel] ?? e.removed%11});
         }
+      }
+      if (e.impact && (e.id!==p.id || e.kind==="slash")) {
+        const {position,normal,surface} = e.impact;
+        effects.surfaceImpact(new T.Vector3(...position),new T.Vector3(...normal),surface);
       }
       if(e.kind==="sound") soundscape.play(e,e.id===p.id);
       if(e.kind==="burst") {
@@ -296,7 +300,7 @@ async function boot() {
     camera.updateMatrixWorld();
     meleeRay.setFromCamera(center, camera);
     const hit = meleeRay.intersectObjects(shootable, false)[0];
-    if (online) net.send("attack",{...readPose(),sequence:attackTake,range:hit?.object.userData.panel ? 2 : hit?.distance ?? 2});
+    if (online) net.send("attack",{...readPose(),sequence:attackTake,range:arena.graybox ? 2 : hit?.distance ?? 2});
     if (rack.knockDown(hit?.object)) {
       hitTime = 0.14;
       platePing();
@@ -320,7 +324,7 @@ async function boot() {
       shootable,
       false,
     )[0];
-    if (online) net.send("attack",{...readPose(),sequence:attackTake,yaw:camera.rotation.y,pitch:camera.rotation.x,range:hit?.object.userData.panel ? 100 : hit?.distance ?? 100});
+    if (online) net.send("attack",{...readPose(),sequence:attackTake,yaw:camera.rotation.y,pitch:camera.rotation.x,range:arena.graybox ? 100 : hit?.distance ?? 100});
     player.kick(graph.weapon.recoil, graph.sighted);
     showWeapon();
     const visibleHit = online ? peers.firstHit(ray.ray, hit) : hit;
