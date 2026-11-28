@@ -131,7 +131,10 @@ export function updateMatchHud(s, me, now, pad, sites) {
       ? "Warmup"
       : `Round ${s.round} · ${attack ? "Attack" : "Defend"}`,
   );
-  text("health", me.alive ? `${me.hp} HP` : "OUT");
+  document.getElementById("round-timer").hidden = !s.until;
+  document.getElementById("round-timer").classList.toggle("urgent", live && seconds <= 10);
+  document.getElementById("vitals").classList.toggle("urgent", me.hp <= 25);
+  text("health", me.alive ? String(me.hp) : "0");
   let prompt = "";
   if (s.phase === "waiting") prompt = "Waiting for the other team";
   else if (s.phase === "ready")
@@ -158,7 +161,7 @@ export function updateMatchHud(s, me, now, pad, sites) {
           : "Defusing…"
         : `Hold ${pad ? "LB / L1" : "E"} to ${canPlant ? "plant at " + near.id : "defuse"}`;
   const bar = document.getElementById("interaction");
-  bar.hidden = !live || !me.alive || me.useAt === null;
+  bar.hidden = !me.alive || !(canPlant || canDefuse) || me.useAt === null;
   if (!bar.hidden)
     bar.value = Math.min(1, (now - me.useAt) / (canPlant ? plantMs : defuseMs));
   text("objective", prompt);

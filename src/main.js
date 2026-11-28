@@ -6,6 +6,7 @@ import { Multiplayer } from "./multiplayer.js";
 import { loadOperators } from "./operators.js";
 import { addSites } from "./sites.js";
 import { MatchView, updateMatchHud } from "./match-view.js";
+import { HudRadar } from "./hud-radar.js";
 import { getMap, mapList } from "./maps.js";
 import { resizeWorld } from "./world-image.js";
 import { buildMap } from "./map-scene.js";
@@ -196,11 +197,14 @@ async function boot() {
   let active = false, hitTime = 0;
   const peers = online ? new MatchView(scene, operators) : null;
   let self = null, lastRound = -1, lastPublish = -Infinity;
+  const radar = online ? new HudRadar(el("radar"), arena) : null;
+  function clearMatchHud() {
+    for (const id of ["overview", "round-timer", "interaction", "vitals", "loadout"]) el(id).hidden = true;
+  }
   const net = online ? new Multiplayer(arena.id, receive, message => {
     self = null; lastRound = -1; peers.clear(); release();
     el("objective").textContent = message;
-    el("clock").textContent = ""; el("score").textContent = "";
-    el("interaction").hidden = true;
+    clearMatchHud();
   }) : null;
   el("match-hud").hidden = !online;
   function canPlay() {
@@ -238,6 +242,8 @@ async function boot() {
       player.height = Math.max(0,p.y-player.eye-p.ground);
       player.verticalSpeed = 0;
     }
+    el("overview").hidden = false;
+    el("vitals").hidden = false;
     el("loadout").hidden=!p.alive;
     self=p; peers.receive(s,p);updateMatchHud(s,p,net.now,pad.index!==null,arena.sites);
     el("room-note").textContent=s.phase==="waiting"?"Waiting for an opponent":`Round ${s.round} in progress`;
@@ -275,7 +281,8 @@ async function boot() {
   function hud() {
     el("weapon").textContent = graph.weapon.name;
     el("ammo").textContent = graph.ammo ?? "";
-    el("ammo").hidden = graph.ammo == null;
+    el("magazine").hidden = graph.ammo == null;
+    el("magazine").classList.toggle("urgent", graph.ammo === 0);
     const state = graph.state;
     let label = state === "reload" ? "Reloading" : "";
     if (graph.ammo === 0 && (state === "idle" || state === "ads")) {
@@ -382,6 +389,7 @@ async function boot() {
     button.focus({ preventScroll: true });
   }
   el("leave-match").onclick=()=>{
+    clearMatchHud();
     net.leave();peers.clear();self=null;lastRound=-1;teamPicker.disabled=false;
     el("room-note").textContent="";el("leave-match").hidden=true;button.textContent="Join match";
     el("objective").textContent="";el("score").textContent="";el("clock").textContent="";
@@ -504,7 +512,15 @@ async function boot() {
       if(online && now-lastPublish>=50){net.send("pose",readPose());lastPublish=now;}
       hud();
       el("reticle").hidden = graph.sighted && hitTime === 0;
+      const gap = Math.round(3 + player.velocity.length() * .65 + Math.min(4, player.height * 5) + Math.abs(player.recoilPitch) * 80);
+      el("reticle").style.setProperty("--gap", gap + "px");
       el("reticle").classList.toggle("hit", hitTime > 0);
+    }
+    if (active && self && net?.state) {
+      const viewer = self.alive ? self : net.state.players.find(p => p.team === self.team && p.alive);
+      el("radar").hidden = !viewer;
+      if (viewer) radar.draw(now, self.alive ? camera.position : viewer,
+        self.alive ? camera.rotation.y : viewer.yaw, viewer.ground, net.state, viewer);
     }
     if(active || online) effects.advance(dt,film);
     if (online && !canPlay()) el("reticle").hidden=true;
