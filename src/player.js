@@ -1,4 +1,4 @@
-import { floorAt, stepHeight } from "./walk-surfaces.js";
+import { floorAt, stepHeight, ceilingAt, blocksBody, walkFloor } from "./walk-surfaces.js";
 import { MathUtils, Vector2 } from "three/webgpu";
 
 import { touchesFootprint } from "./quarry.js";
@@ -9,6 +9,7 @@ export class Player {
     this.obstacles = obstacles;
     this.footprints = footprints;
     this.floors = floors;
+    this.overheads = obstacles.filter(b => b.base > 0);
     this.keys = new Set();
     this.velocity = new Vector2();
     this.reset();
@@ -60,11 +61,9 @@ export class Player {
   jump() {
     if (this.height === 0) this.verticalSpeed = 5.2;
   }
-  blocked(x, z) {
-    const r = 0.31;
-    return this.obstacles.some(
-      (b) => Math.abs(x - b.x) < b.halfX + r && Math.abs(z - b.z) < b.halfZ + r,
-    ) || this.footprints.some(shape => touchesFootprint(x,z,r,shape));
+  blocked(x, z, feet, height) {
+    return blocksBody(this.obstacles,x,z,feet,height,.31) ||
+      this.footprints.some(shape => touchesFootprint(x,z,.31,shape));
   }
   step(dt, sighted, pad, canSprint) {
     const key = (k) => this.keys.has(k);
@@ -90,19 +89,29 @@ export class Player {
     );
     const p = this.camera.position;
     const lastX = p.x, lastZ = p.z;
-    const support = floorAt(this.floors, p.x, p.z);
-    const feet = support + this.height;
-    const canStep = (x, z) => floorAt(this.floors, x, z) <= feet + stepHeight && !this.blocked(x, z);
-    if (canStep(p.x + dt * this.velocity.x, p.z))
-      p.x += dt * this.velocity.x;
-    if (canStep(p.x, p.z + dt * this.velocity.y))
-      p.z += dt * this.velocity.y;
-    const floor = floorAt(this.floors, p.x, p.z);
-    if (this.height || support - floor > stepHeight) this.height = Math.max(0, feet - floor);
-    this.verticalSpeed -= 16 * dt;
-    this.height = Math.max(0, this.height + this.verticalSpeed * dt);
+    const feet = p.y-this.eye;
+    const bodyHeight = this.eye+.14;
+    const support = floorAt(this.floors,p.x,p.z,feet);
+    let movingFeet = feet;
+    const move = (x,z) => {
+      const floor = walkFloor(this.floors,p.x,p.z,movingFeet,x,z,
+        (px,pz,h) => this.blocked(px,pz,h,bodyHeight));
+      if (floor === undefined) return;
+      p.x = x; p.z = z;
+      movingFeet = Math.max(movingFeet,floor);
+    };
+    move(p.x + dt*this.velocity.x,p.z);
+    move(p.x,p.z + dt*this.velocity.y);
+    const floor = floorAt(this.floors,p.x,p.z,movingFeet);
+    if (this.height || support-floor > stepHeight) this.height = Math.max(0,feet-floor);
+    this.verticalSpeed -= 16*dt;
+    this.height = Math.max(0,this.height+this.verticalSpeed*dt);
+    const ceiling = ceilingAt(this.overheads,p.x,p.z,movingFeet,.31);
+    this.eye = Math.min(MathUtils.damp(this.eye,crouch ? 1.08 : 1.68,14,dt),
+      ceiling-floor-.14);
+    const headroom = Math.max(0,ceiling-floor-this.eye-.14);
+    if (this.height > headroom) { this.height = headroom; this.verticalSpeed = 0; }
     if (this.height === 0) this.verticalSpeed = 0;
-    this.eye = MathUtils.damp(this.eye, crouch ? 1.08 : 1.68, 14, dt);
     p.y = floor + this.eye + this.height;
     this.applyView();
     const forwardTravel = (lastX - p.x) * s + (lastZ - p.z) * c;

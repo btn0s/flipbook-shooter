@@ -2,6 +2,7 @@ import * as T from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { tracks } from "./foley.js";
+import { mapObstacles } from "./walk-surfaces.js";
 import { panelView } from "./panel-view.js";
 import { useRadius } from "./arena.js";
 
@@ -373,11 +374,6 @@ function yardScene(scene, map, put, box, brick, gravel) {
   sign(scene, "CARRIAGE WORKS", null, -0.8, 4.6, 16.28, 5.65, 0.72, 0, false);
 }
 
-function obstacleList(map) {
-  return map.covers.filter(c => !c.base && !c.walkable)
-    .map(c => ({ x: c.x, z: c.z, halfX: c.w / 2, halfZ: c.d / 2, top: c.h, panel: c.panel }));
-}
-
 function blockoutScene(scene, map) {
   const walls = [];
   const tile = document.createElement("canvas");
@@ -403,7 +399,8 @@ function blockoutScene(scene, map) {
   for (const c of map.covers) {
     if (c.panel) continue;
     const siteB = ["hall-wall","hall-roof"].includes(c.kind);
-    const color = c.walkable ? 0xc4b38b : siteB ? 0x819ca8 :
+    const color = c.kind === "gallery" || c.kind === "gallery-stair" ? 0x9baeb0 :
+      c.kind === "gallery-wall" ? 0xa2afb1 : c.walkable ? 0xc4b38b : siteB ? 0x819ca8 :
       c.h < 2 ? 0x9b9e9d : c.kind === "town-edge" ? 0x939a9c : 0xc2c4c4;
     box(c.x, c.base, c.z, c.w, c.h, c.d, color, grid, 1);
   }
@@ -414,7 +411,7 @@ function blockoutScene(scene, map) {
       new T.MeshBasicMaterial({color: s.id === "A" ? 0xf2bc95 : 0xb6e1ed}));
     disc.rotation.x = -turn; disc.position.set(s.x, (s.y ?? 0) + 0.025, s.z); scene.add(disc);
   }
-  return {targets: [], walls, obstacles: obstacleList(map), footprints: [], panels: panelView(scene,map,walls)};
+  return {targets: [], walls, obstacles: mapObstacles(map.covers), footprints: [], panels: panelView(scene,map,walls)};
 }
 
 export async function buildMap(scene, map, blockout = false) {
@@ -473,5 +470,5 @@ export async function buildMap(scene, map, blockout = false) {
     scene.add(ring);
   }
   architecture.flush();
-  return { targets: [], walls, obstacles: obstacleList(map), footprints: [] };
+  return { targets: [], walls, obstacles: mapObstacles(map.covers), footprints: [] };
 }

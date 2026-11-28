@@ -1,5 +1,5 @@
 import { breakMaterials } from "../src/breakables.js";
-import { floorAt, canClimb } from "../src/walk-surfaces.js";
+import { floorAt, stepHeight, walkFloor, blocksBody, mapObstacles, ceilingAt } from "../src/walk-surfaces.js";
 import { randomUUID } from "node:crypto";
 import {
   activePhase,
@@ -79,6 +79,8 @@ export class Match {
       !c.panel || (this.panelHits[c.panel] ?? 0) < breakMaterials[c.material].hits);
     this.coverBoxes = this.covers.map(({x,z,w,h,d,base=0}) =>
       [x-w/2, base, z-d/2, x+w/2, base+h, z+d/2]);
+    this.obstacles = mapObstacles(this.covers);
+    this.overheads = this.obstacles.filter(b => b.base > 0);
     this.panels = this.covers.filter(c => c.panel);
   }
 
@@ -209,24 +211,20 @@ export class Match {
     const t = delta ? Math.min(1, p.budget / delta) : 1;
     const nx = p.x + (x - p.x) * t,
       nz = p.z + (z - p.z) * t;
-    const ground = floorAt(this.floors, p.x, p.z);
-    const feet = Math.max(ground, p.y - (p.crouch ? 1.08 : 1.68));
-    if (
-      canClimb(this.floors, p.x, p.z, feet, nx, nz) &&
-      !this.panels.some(c => rayBox([p.x,1,p.z],[nx-p.x,0,nz-p.z],
-        [c.x-c.w/2-.25,0,c.z-c.d/2-.25,c.x+c.w/2+.25,c.h,c.z+c.d/2+.25],1) !== Infinity) &&
-      !this.covers.some(
-        (c) => !c.base && !c.walkable &&
-          Math.abs(nx - c.x) < c.w / 2 + 0.25 &&
-          Math.abs(nz - c.z) < c.d / 2 + 0.25,
-      )
-    ) {
+    const feet = Math.max(p.ground,p.y-(p.crouch ? 1.08 : 1.68));
+    const bodyHeight = (m.crouch ? 1.08 : 1.68)+.14;
+    const nextGround = walkFloor(this.floors,p.x,p.z,feet,nx,nz,
+      (x,z,y) => blocksBody(this.obstacles,x,z,y,bodyHeight,.25));
+    if (nextGround !== undefined) {
       p.x = nx;
       p.z = nz;
-      p.budget -= delta * t;
+      p.budget -= delta*t;
+      p.ground = nextGround;
     }
-    p.ground = floorAt(this.floors, p.x, p.z);
-    p.y = clamp(m.y, p.ground + 1.02, p.ground + 2.8);
+    // A drop starts at the previous feet height. Never grant an upward floor
+    // switch based on the eye position reported by the client.
+    const ceiling = ceilingAt(this.overheads,p.x,p.z,Math.max(feet,p.ground),.25);
+    p.y = clamp(m.y,p.ground+1.02,Math.min(ceiling-.14,Math.max(p.ground+2.8,feet+bodyHeight-.14)));
     p.crouch = !!m.crouch;
     p.aim = !!m.aim;
     if (weaponSets[p.team].includes(m.weapon) && actions.has(m.action)) {
@@ -368,27 +366,25 @@ export class Match {
         dy = g.vy * dt,
         dz = g.vz * dt,
         len = Math.hypot(dx, dy, dz);
-      if (
-        len &&
-        this.coverBoxes.some(
-          (box) =>
-            rayBox(
-              [g.x, g.y, g.z],
-              [dx / len, dy / len, dz / len],
-              box,
-              len,
-            ) !== Infinity,
-        )
-      ) {
-        g.vx *= -0.28;
-        g.vz *= -0.28;
-        g.vy *= 0.5;
-      } else {
-        g.x += dx;
-        g.z += dz;
+      const origin = [g.x,g.y,g.z];
+      const direction = len ? [dx/len,dy/len,dz/len] : [0,0,0];
+      let contact = Infinity, hitBox;
+      for (const box of this.coverBoxes) {
+        const t = len ? rayBox(origin,direction,box,len) : Infinity;
+        if (t < contact) { contact = t; hitBox = box; }
       }
-      const ground = floorAt(this.floors, g.x, g.z) + 0.1;
-      g.y = Math.max(ground, g.y + dy);
+      const travel = hitBox ? Math.max(0,contact-.002) : len;
+      g.x += direction[0]*travel;
+      g.y += direction[1]*travel;
+      g.z += direction[2]*travel;
+      if (hitBox) {
+        const impactY = origin[1]+direction[1]*contact;
+        if ((dy>0 && Math.abs(impactY-hitBox[1])<.002) ||
+            (dy<0 && Math.abs(impactY-hitBox[4])<.002)) g.vy *= -.28;
+        else { g.vx *= -.28; g.vz *= -.28; }
+      }
+      const ground = floorAt(this.floors,g.x,g.z,origin[1]-.1-stepHeight) + .1;
+      g.y = Math.max(ground,g.y);
       if (g.y === ground && g.vy < 0) {
         g.vy *= -0.28;
         g.vx *= 0.7;

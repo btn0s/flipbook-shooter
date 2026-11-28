@@ -123,6 +123,67 @@ const terraceY = 2;
 const floor = (west, north, east, south, h) => ({
   ...plot("terrace", west, north, east, south, h), walkable: true,
 });
+// A single storey wraps around mid. The crosswalk is a slab with a usable
+// underside; existing buildings beneath the gallery keep their ground floor.
+const galleryHeight = 4;
+const galleryBase = 3.68;
+const galleryPlan = [
+  [-22,17,-4,22], // carriage landing
+  [-9,0,-4,17],   // mid stair and branch
+  [-4,11,11,15],  // crosswalk above the arcade approach
+  [7,15,11,21],   // turn toward the loading yard
+  [11,17,26,21],
+];
+
+function galleryBuildings() {
+  const walls = streetWalls(spiceStreets, spiceHalfX, spiceHalfZ);
+  // Split only building footprints touched by an upstairs room.
+  for (const [west,north,east,south] of galleryPlan) {
+    for (let i = walls.length - 1; i >= 0; i--) {
+      const wall = walls[i];
+      if (wall.kind === "gallery-base") continue;
+      const l = wall.x-wall.w/2, r = wall.x+wall.w/2;
+      const n = wall.z-wall.d/2, s = wall.z+wall.d/2;
+      const x0 = Math.max(l,west), x1 = Math.min(r,east);
+      const z0 = Math.max(n,north), z1 = Math.min(s,south);
+      if (x0 >= x1 || z0 >= z1) continue;
+      const remainder = [[l,n,r,z0],[l,z1,r,s],[l,z0,x0,z1],[x1,z0,r,z1]]
+        .filter(([a,b,c,d]) => a<c && b<d)
+        .map(rect => plot("house",...rect,wall.h));
+      walls.splice(i,1,...remainder,plot("gallery-base",x0,z0,x1,z1,galleryBase));
+    }
+  }
+  return walls;
+}
+
+function galleryStair(west,north,south,climbEast) {
+  return Array.from({length:20},(_,i) => ({
+    ...floor(west+i*.5,north,west+(i+1)*.5,south,(climbEast ? i+1 : 20-i)*.2),
+    kind:"gallery-stair",
+  }));
+}
+const galleryWall = (w,n,e,s,h=2.85) => plot("gallery-wall",w,n,e,s,h,galleryHeight);
+const gallery = [
+  ...galleryPlan.map(rect => ({
+    ...plot("gallery",...rect,galleryHeight-galleryBase,galleryBase),walkable:true,
+  })),
+  ...galleryStair(-32,19,22,true),
+  ...galleryStair(-4,0,3,false),
+  ...galleryStair(26,18,21,false),
+  // Carriage court overlook, with a short low parapet between tall returns.
+  galleryWall(-22,17,-21.7,19), galleryWall(-22,17,-9,17.3),
+  galleryWall(-22,21.7,-17,22,1.1), galleryWall(-17,21.7,-4,22),
+  galleryWall(-4.4,14.3,-4,22), galleryWall(-9,0,-8.7,17),
+  galleryWall(-9,0,-4,.3), galleryWall(-4.3,3,-4,11),
+  galleryWall(-6.4,4.8,-4,5.25), // mid stairwell return
+  // The two corners close the diagonal between the outer stairs. A low bay
+  // above the arcade looks into its approach rather than down the whole street.
+  galleryWall(-4,11,11,11.3), galleryWall(-4,14.7,-2,15),
+  galleryWall(-2,14.7,2,15,1.1), galleryWall(2,14.7,7,15),
+  galleryWall(7,15,7.3,21), galleryWall(10.7,11,11,17),
+  galleryWall(11,17,26,17.3), galleryWall(25.7,17,26,18),
+  galleryWall(7,20.7,20,21), galleryWall(20,20.7,26,21,1.1),
+];
 const spice = map(
   "spice-court", "Spice Court", spiceHalfX, spiceHalfZ, [1, -1],
   [
@@ -130,7 +191,8 @@ const spice = map(
     { ...site("B", "Cross hall", 25, -1, 26.6, -7.94, 0), wallMark: true },
   ],
   [
-    ...streetWalls(spiceStreets, spiceHalfX, spiceHalfZ),
+    ...galleryBuildings(),
+    ...gallery,
     // Half-width infill leaves a permanent walk-through at every threshold.
     { ...plot("panel",-12.09,38,-11.91,40.5,2.45), panel:"west-gate", material:"wood" },
     { ...plot("panel",-24.09,8,-23.91,10.4,2.45), panel:"stair-shutter", material:"wood" },

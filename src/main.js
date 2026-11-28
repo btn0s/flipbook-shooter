@@ -231,8 +231,12 @@ async function boot() {
       if (p.alive) spawnAt(p);
       lastRound=s.round;
     } else if (self?.alive && !p.alive) release();
-    else if (p.alive && Math.hypot(camera.position.x-p.x,camera.position.z-p.z)>2.4) {
-      camera.position.x=p.x;camera.position.z=p.z;
+    else if (p.alive && (Math.hypot(camera.position.x-p.x,camera.position.z-p.z)>2.4 ||
+      Math.abs(camera.position.y-p.y)>2.4)) {
+      camera.position.set(p.x,p.y,p.z);
+      player.eye = Math.min(player.eye,p.y-p.ground);
+      player.height = Math.max(0,p.y-player.eye-p.ground);
+      player.verticalSpeed = 0;
     }
     el("loadout").hidden=!p.alive;
     self=p; peers.receive(s,p);updateMatchHud(s,p,net.now,pad.index!==null,arena.sites);
