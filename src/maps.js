@@ -1,6 +1,5 @@
 // Meter-space layout shared by the renderer and the match simulation. A raised
 // block stops shots while leaving the passage beneath it open for movement.
-import { fracturePane } from "./breakables.js";
 import { covers, sites, spawns } from "./arena.js";
 
 const block = (kind, x, z, w, h, d, base = 0) => ({
@@ -197,9 +196,9 @@ const spice = map(
     ...galleryBuildings(),
     ...gallery,
     // Half-width infill leaves a permanent walk-through at every threshold.
-    { ...plot("panel",-12.09,38,-11.91,40.5,2.45), panel:"west-gate", material:"wood" },
-    { ...plot("panel",-24.09,8,-23.91,10.4,2.45), panel:"stair-shutter", material:"wood" },
-    ...fracturePane({ ...plot("panel",25.6,6,28,6.09,3.6), panel:"hall-glass", material:"glass" }),
+    { ...plot("func_breakable",-12.09,38,-11.91,40.5,2.45), panel:"west-gate", material:"wood", health:105 },
+    { ...plot("func_breakable",-24.09,8,-23.91,10.4,2.45), panel:"stair-shutter", material:"wood", health:105 },
+    { ...plot("func_breakable",25.6,6,28,6.09,3.6), panel:"hall-glass", material:"glass", health:20 },
     floor(-34,-11,-17,0,terraceY),
     ...Array.from({length:10}, (_, i) => floor(-31, i*.52, -25.6, (i+1)*.52, (10-i)*.2)),
     ...Array.from({length:10}, (_, i) => floor(-17+i*.51,-8.75,-17+(i+1)*.51,-5.25,(10-i)*.2)),

@@ -15,7 +15,7 @@ export class Player {
   }
   setObstacles(obstacles) {
     this.obstacles = obstacles;
-    this.overheads = obstacles.filter(b => b.base > 0 || b.shard);
+    this.overheads = obstacles.filter(b => b.base > 0);
   }
   reset() {
     this.keys.clear();

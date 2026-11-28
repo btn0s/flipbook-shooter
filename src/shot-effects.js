@@ -215,7 +215,7 @@ export class ShotEffects {
   }
 
   fragments(piece,event) {
-    const {c,cells} = piece;
+    const {c} = piece;
     const glass = c.material === "glass";
     this.chips ??= new Map();
     let pool = this.chips.get(c.material);
@@ -242,21 +242,15 @@ export class ShotEffects {
       }))};
       this.chips.set(c.material,pool);
     }
-    const removed = cells?.filter(s=>s.bit & event.removed);
-    const big = event.broken || glass;
-    const count = glass ? Math.min(18,3+(removed?.length ?? 1)*3) : big ? 11 : 4;
+    const big = event.kind === "OnBreak";
+    const count = big ? (glass ? 18 : 11) : 4;
     const incoming = new T.Vector3(...(event.direction ?? [0,0,0]));
     for(let i=0;i<count;i++) {
       const chip=pool.slots[pool.cursor];
       pool.cursor=(pool.cursor+1)%pool.slots.length;
       const p=chip.object.position;
       p.set(...event.position);
-      if (removed?.length) {
-        const cell=removed[i%removed.length], uv=cell.polygon;
-        const u=(uv[0][0]+uv[1][0]+uv[2][0])/3;
-        p.y=(uv[0][1]+uv[1][1]+uv[2][1])/3;
-        if(cell.axis===0)p.x=u;else p.z=u;
-      } else if (event.broken) {
+      if (big) {
         p.set(c.x+random(-.4,.4)*c.w,c.base+c.h*(i+.5)/count,c.z+random(-.4,.4)*c.d);
       }
       chip.life=big ? random(2.2,3.7) : random(.55,.95);

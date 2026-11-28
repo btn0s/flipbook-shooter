@@ -226,7 +226,7 @@ async function boot() {
   }
   function receive(s,p) {
     if (!p) return;
-    if (range.panels?.apply(s.panelHits ?? {},s.glassMasks,s.woodScars)) {
+    if (range.panels?.apply(s.brushHealth ?? {}, s.woodScars)) {
       player.setObstacles(range.obstacles.filter(c => range.panels.solid(c)));
       soundscape.blocks = acousticCover.filter(c => range.panels.solid(c));
     }
@@ -249,13 +249,13 @@ async function boot() {
     el("room-note").textContent=s.phase==="waiting"?"Waiting for an opponent":`Round ${s.round} in progress`;
     for(const e of s.events) {
       if(e.kind==="hit" && e.id===p.id) {hitTime=.14;soundscape.play({sample:"hit",voice:"feedback"},true);}
-      if (e.kind === "panel" && e.round === s.round) {
+      if ((e.kind === "OnBreak" || e.kind === "brushHit") && e.round === s.round) {
         const piece = range.panels?.pieces.get(e.panel);
         if (piece) {
           const [x,y,z] = e.position;
           effects.fragments(piece,e);
-          soundscape.play({sample:piece.c.material+"-break", voice:"handling", x,y,z,
-            level:e.broken ? 1.15 : .64, sequence:s.panelHits[e.panel] ?? e.removed%11});
+          if (e.kind === "OnBreak") soundscape.play({sample:piece.c.material+"-break",
+            voice:"handling", x, y, z, level:1.15, sequence:e.round});
         }
       }
       if (e.impact && (e.id!==p.id || e.kind==="slash")) {

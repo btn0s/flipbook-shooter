@@ -1,4 +1,4 @@
-import { breakMaterials, shardRay, unsupportedGlass } from "../src/breakables.js";
+import { EventEmitter } from "node:events";
 import { floorAt, stepHeight, walkFloor, blocksBody, mapObstacles, ceilingAt } from "../src/walk-surfaces.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -35,7 +35,7 @@ const actions = new Set([
 ]);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 
-function rayBox(origin, direction, bounds, limit, cover) {
+function rayBox(origin, direction, bounds, limit) {
   let near = 0,
     far = limit;
   for (let i = 0; i < 3; i++) {
@@ -53,15 +53,15 @@ function rayBox(origin, direction, bounds, limit, cover) {
       if (near > far) return Infinity;
     }
   }
-  return cover?.bit ? shardRay(cover,origin,direction,near,far) : near;
+  return near;
 }
 
-export class Match {
+export class Match extends EventEmitter {
   constructor(mapId) {
+    super();
     this.map = getMap(mapId);
     this.floors = this.map.floors ?? [];
-    this.panelHits = {};
-    this.glassMasks = {};
+    this.brushHealth = {};
     this.woodScars = {};
     this.refreshCover();
     this.players = new Map();
@@ -78,49 +78,45 @@ export class Match {
 
   refreshCover() {
     this.covers = this.map.covers.filter(c =>
-      !c.panel || (c.bit ? !(this.glassMasks[c.panel] & c.bit) :
-        (this.panelHits[c.panel] ?? 0) < breakMaterials[c.material].hits));
+      !c.panel || this.brushHealth[c.panel] !== 0);
     this.coverBoxes = this.covers.map(({x,z,w,h,d,base=0}) =>
       [x-w/2, base, z-d/2, x+w/2, base+h, z+d/2]);
     this.obstacles = mapObstacles(this.covers);
-    this.overheads = this.obstacles.filter(b => b.base > 0 || b.shard);
+    this.overheads = this.obstacles.filter(b => b.base > 0);
     this.panels = this.covers.filter(c => c.panel);
   }
 
-  damagePanel(target, type, position, direction) {
-    const panel = target.pane ?? target;
-    const id = panel.panel;
-    let broken, removed = 0;
-    if (panel.material === "glass") {
-      const remaining = this.panels.filter(c => c.panel === id);
-      const radius = type === "melee" ? .85 : .45;
-      for (const c of remaining) {
-        const u = c.polygon.reduce((n,p)=>n+p[0],0)/3;
-        const y = c.polygon.reduce((n,p)=>n+p[1],0)/3;
-        if (type === "blast" || c === target ||
-          Math.hypot(u-position[c.axis],y-position[1]) < radius) removed |= c.bit;
-      }
-      removed |= unsupportedGlass(remaining,removed);
-      this.glassMasks[id] = (this.glassMasks[id] ?? 0) | removed;
-      broken = remaining.every(c => removed & c.bit);
-      if (broken) this.panelHits[id] = 1;
-      this.refreshCover();
-    } else {
-      const limit = breakMaterials[panel.material].hits;
-      const damage = type === "blast" ? limit : type === "melee" ? 2 : 1;
-      this.panelHits[id] = Math.min(limit,(this.panelHits[id] ?? 0)+damage);
-      broken = this.panelHits[id] === limit;
-      if (broken) {
-        delete this.woodScars[id];
-        this.refreshCover();
-      } else (this.woodScars[id] ??= []).push(position);
+  // Map logic can send the Break input by target name, even to an undamaged brush.
+  breakBrush(id, activator = null, direction = [0, 0, 0]) {
+    const brush = this.panels.find(c => c.panel === id);
+    if (!brush) return;
+    this.brushHealth[id] = 0;
+    delete this.woodScars[id];
+    this.refreshCover();
+    const event = {
+      kind: "OnBreak", panel: id, activator, round: this.round, direction,
+      position: [brush.x, brush.base + brush.h / 2, brush.z],
+    };
+    this.events.push(event);
+    this.emit("OnBreak", event);
+  }
+
+  damageBrush(brush, damage, position, direction, activator) {
+    const id = brush.panel;
+    const health = this.brushHealth[id] ?? brush.health;
+    if (health <= 0 || damage <= 0) return;
+    if (damage >= health) {
+      this.breakBrush(id, activator, direction);
+      return;
     }
-    this.events.push({kind:"panel", panel:id, broken, removed, position, direction, round:this.round});
+    this.brushHealth[id] = health - damage;
+    if (brush.material === "wood") (this.woodScars[id] ??= []).push(position);
+    this.events.push({kind: "brushHit", panel: id, position, direction, round: this.round});
   }
 
   blastPanels(g) {
     const exposed = [];
-    for (const panel of new Set(this.panels.map(c => c.pane ?? c))) {
+    for (const panel of this.panels) {
       const x = clamp(g.x, panel.x-panel.w/2, panel.x+panel.w/2);
       const y = clamp(g.y, panel.base, panel.base+panel.h);
       const z = clamp(g.z, panel.z-panel.d/2, panel.z+panel.d/2);
@@ -128,10 +124,11 @@ export class Match {
       if (d >= 4.5) continue;
       const dir = d ? [(x-g.x)/d,(y-g.y)/d,(z-g.z)/d] : [0,0,0];
       if (this.coverBoxes.some((box,i) => this.covers[i].panel !== panel.panel &&
-        rayBox([g.x,g.y,g.z],dir,box,d,this.covers[i]) < d)) continue;
-      exposed.push([panel,[x,y,z],dir]);
+        rayBox([g.x,g.y,g.z],dir,box,d) < d)) continue;
+      exposed.push([panel, Math.ceil(145 * (1 - d / 4.5)), [x,y,z], dir]);
     }
-    for (const [panel,position,dir] of exposed) this.damagePanel(panel,"blast",position,dir);
+    for (const [panel, damage, position, dir] of exposed)
+      this.damageBrush(panel, damage, position, dir, g.owner ?? null);
   }
 
   spawn(p, now) {
@@ -194,8 +191,7 @@ export class Match {
 
   start(now) {
     this.round++;
-    this.panelHits = {};
-    this.glassMasks = {};
+    this.brushHealth = {};
     this.woodScars = {};
     this.refreshCover();
     this.attacking = this.round % 2 ? "opposition" : "usa";
@@ -328,7 +324,7 @@ export class Match {
     const groundHit = this.map.graybox && groundDistance <= reach;
     if (groundHit) reach = groundDistance;
     for (let i = 0; i < this.coverBoxes.length; i++) {
-      const hit = rayBox(origin, dir, this.coverBoxes[i], reach, this.covers[i]);
+      const hit = rayBox(origin, dir, this.coverBoxes[i], reach);
       if (hit <= reach) {
         reach = hit;
         cover = this.covers[i];
@@ -373,13 +369,14 @@ export class Match {
       start: origin.map((v, i) => v + dir[i] * 0.65 - (i === 1 ? 0.12 : 0)),
       end: origin.map((v, i) => v + dir[i] * Math.min(60, reach)),
     });
+    const damage = melee ? 100 : w.firing.triggerMode === "auto" ? 35 : 42;
     if (!victim && cover?.panel)
-      this.damagePanel(cover, melee ? "melee" : "bullet", origin.map((v,i) => v + dir[i]*reach),dir);
+      this.damageBrush(cover, damage, origin.map((v,i) => v + dir[i]*reach), dir, p.id);
     if (this.phase === "waiting") return;
     if (victim && victim.team !== p.team)
       this.hurt(
         victim,
-        melee ? 100 : weapons[p.weapon].firing.triggerMode === "auto" ? 35 : 42,
+        damage,
         now,
         p.id,
       );
@@ -414,8 +411,8 @@ export class Match {
       const origin = [g.x,g.y,g.z];
       const direction = len ? [dx/len,dy/len,dz/len] : [0,0,0];
       let contact = Infinity, hitBox;
-      for (const [i,box] of this.coverBoxes.entries()) {
-        const t = len ? rayBox(origin,direction,box,len,this.covers[i]) : Infinity;
+      for (const box of this.coverBoxes) {
+        const t = len ? rayBox(origin,direction,box,len) : Infinity;
         if (t < contact) { contact = t; hitBox = box; }
       }
       const travel = hitBox ? Math.max(0,contact-.002) : len;
@@ -444,12 +441,12 @@ export class Match {
         if (
           d < 4.5 &&
           !this.coverBoxes.some(
-            (box,i) =>
+            box =>
               rayBox(
                 [g.x, g.y, g.z],
                 [(p.x - g.x) / d, (p.y - 0.6 - g.y) / d, (p.z - g.z) / d],
                 box,
-                d,this.covers[i],
+                d,
               ) < d,
           )
         )
@@ -608,8 +605,7 @@ export class Match {
     );
     return {
       map: this.map.id,
-      panelHits: { ...this.panelHits },
-      glassMasks: { ...this.glassMasks },
+      brushHealth: { ...this.brushHealth },
       woodScars: Object.fromEntries(Object.entries(this.woodScars).map(([id,marks])=>[id,[...marks]])),
       phase: this.phase,
       round: this.round,
