@@ -1,0 +1,40 @@
+{
+  "model": "gemini-3.1-flash-image",
+  "referenceCrop": [
+    336,
+    252,
+    864,
+    540
+  ],
+  "jobs": [
+    {
+      "pose": "hip",
+      "sourceFrame": 3514,
+      "job": "7249ff37-c270-40e6-93b6-ff19ac0cb7a8",
+      "sources": [
+        "references/hip.png"
+      ],
+      "prompt": "Paint over this exact photographed idle frame for a realistic-proportion FPS game in a hand-inked, cel-painted art style. Register every edge to the photograph. Preserve the existing camera crop, black steel rifle, tiny open iron-sight ring, rail teeth, grip, fingers, olive glove and sleeve outline exactly. Use broad, clean three-tone shapes: deep midnight-blue ink shadows, slate-blue steel planes, pale cool edge highlights, moss-green glove, ochre-khaki sleeve. Confident thin ink contours, selective sharp highlight lines, no grit or halftone. Replace only the surface rendering. Keep the flat warm gray background and exact composition. No text or added objects."
+    },
+    {
+      "pose": "hip-mid",
+      "sourceFrame": 3526,
+      "job": "d9842733-befb-46a1-9e61-3bfd6061c521",
+      "sources": [
+        "references/hip-mid.png",
+        "cel-shaded/raw/hip.webp"
+      ],
+      "prompt": "Paint over this exact photographed idle frame for a realistic-proportion FPS game in a hand-inked, cel-painted art style. Register every edge to the photograph. Preserve the existing camera crop, black steel rifle, tiny open iron-sight ring, rail teeth, grip, fingers, olive glove and sleeve outline exactly. Use broad, clean three-tone shapes: deep midnight-blue ink shadows, slate-blue steel planes, pale cool edge highlights, moss-green glove, ochre-khaki sleeve. Confident thin ink contours, selective sharp highlight lines, no grit or halftone. Replace only the surface rendering. Keep the flat warm gray background and exact composition. No text or added objects. The first image is the exact pose and framing for this frame. The second image supplies the ink palette and rendering treatment only."
+    },
+    {
+      "pose": "breath",
+      "sourceFrame": 3537,
+      "job": "89f9d05a-28f4-4cab-beea-ca76a35c364c",
+      "sources": [
+        "references/breath.png",
+        "cel-shaded/raw/hip.webp"
+      ],
+      "prompt": "Paint over this exact photographed idle frame for a realistic-proportion FPS game in a hand-inked, cel-painted art style. Register every edge to the photograph. Preserve the existing camera crop, black steel rifle, tiny open iron-sight ring, rail teeth, grip, fingers, olive glove and sleeve outline exactly. Use broad, clean three-tone shapes: deep midnight-blue ink shadows, slate-blue steel planes, pale cool edge highlights, moss-green glove, ochre-khaki sleeve. Confident thin ink contours, selective sharp highlight lines, no grit or halftone. Replace only the surface rendering. Keep the flat warm gray background and exact composition. No text or added objects. The first image is the exact pose and framing for this frame. The second image supplies the ink palette and rendering treatment only."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "creator": "Hectorlo",
+  "game": "Call of Duty: Modern Warfare (2019)",
+  "url": "https://www.youtube.com/watch?v=BGtLmi8YQPw&t=2730s",
+  "sectionStartSeconds": 2729,
+  "fps": "30000/1001",
+  "sectionFrameNumbers": {
+    "idle": [
+      60,
+      66,
+      69,
+      66
+    ],
+    "draw": [
+      null,
+      197,
+      199,
+      201
+    ],
+    "holster": [
+      201,
+      199,
+      197,
+      null
+    ],
+    "slash": [
+      178,
+      180,
+      181,
+      null,
+      185,
+      186,
+      187,
+      188,
+      189,
+      null,
+      193,
+      null,
+      197,
+      199,
+      201
+    ]
+  }
+}

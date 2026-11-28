@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Tape · Pose reference</title>
+<style>
+:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;color:#e8ebe3;background:#202722}
+body{max-width:1100px;margin:5vh auto;padding:0 20px}
+h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.055em;margin:.35em 0}
+a{color:#ffa77e}select,button{background:#29342d;color:inherit;border:1px solid #7e8a80;padding:.45em .7em;border-radius:3px;font:inherit}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0}
+label{display:inline-flex;align-items:center;gap:7px}figure{margin:0}figcaption{padding:7px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+canvas,img{width:100%;aspect-ratio:16/9;display:block;background:#788078;object-fit:contain}
+input{width:min(450px,70vw);accent-color:#ec895e}output{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a href="/">Field Tape</a>
+<h1>Pose reference</h1>
+<div class="controls">
+<label>Weapon <select id="weapon"><option value="m4">M4A1</option><option value="m1911">1911</option><option value="ak">AKM</option><option value="pm">Makarov PM</option></select></label>
+<label>Clip <select id="state"><option value="raise">Raise to ADS</option><option value="ready">Idle</option><option value="aimed">ADS hold</option><option value="fire">Hip fire</option><option value="aimedFire">ADS fire</option><option value="reload">Reload</option></select></label>
+</div>
+<div class="pair">
+<figure><img id="source" alt="Python's original camera exposure"><figcaption>Python · Camera frame</figcaption></figure>
+<figure><canvas id="frame" width="960" height="540"></canvas><figcaption>Field Tape · Game frame</figcaption></figure>
+</div>
+<div class="controls"><label>Exposure <input id="scrub" type="range" min="0" value="0"></label><output id="count"></output></div>
+<script type="module">
+const graph=await fetch('../media/poses.json').then(r=>r.json());
+const $=id=>document.getElementById(id),cache=new Map();
+const ctx=$('frame').getContext('2d');
+let revision=0;
+async function draw(){
+ const version=++revision, weapon=$('weapon').value, clip=graph[weapon], seq=clip.states[$('state').value];
+ $('scrub').max=seq.length-1;
+ const index=Number($('scrub').value), key=seq[index], [page,sx,sy,w,h,x,y]=clip.frames[key];
+ $('count').value=(index+1)+' / '+seq.length;
+ const stem=weapon==='pm'?'m1911':weapon;
+ $('source').src='reference/'+stem+'-'+key+'.webp';
+ const url='../media/'+weapon+'-'+page+'.webp';
+ if(!cache.has(url)){const image=new Image();image.src=url;cache.set(url,image.decode().then(()=>image));}
+ const image=await cache.get(url);
+ if(version!==revision)return;
+ ctx.clearRect(0,0,960,540);ctx.drawImage(image,sx,sy,w,h,x,y,w,h);
+}
+for(const id of ['weapon','state'])$(id).onchange=()=>{$('scrub').value=0;draw()};
+$('scrub').oninput=draw;await draw();
+</script>
+</body></html>

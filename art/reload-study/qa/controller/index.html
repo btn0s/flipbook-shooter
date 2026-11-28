@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1911 controller playtest</title>
+<style>
+body{margin:0;font:14px system-ui;color:var(--foreground)}
+img{width:100%;height:auto;display:block;border-radius:var(--radius,6px)}
+nav{display:flex;gap:6px;margin:8px 0}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--border,#777);border-radius:4px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,#7774);font-weight:650}
+</style>
+<img id="capture" src="ads.jpg" width="1100" height="650" alt="1911 ADS in the WebGPU range">
+<nav aria-label="Playtest captures"><button aria-pressed="true">ADS</button><button aria-pressed="false">Idle</button><button aria-pressed="false">Fire</button><button aria-pressed="false">Reload</button></nav>
+<script>
+const image=document.querySelector("img");
+for(const button of document.querySelectorAll("button")) button.onclick=()=>{
+  const pose=button.textContent.toLowerCase();
+  image.src=pose+".jpg";
+  image.alt="1911 "+pose+" in the WebGPU range";
+  for(const other of document.querySelectorAll("button"))other.setAttribute("aria-pressed",String(other===button));
+};
+</script></html>

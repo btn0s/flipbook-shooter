@@ -1,0 +1,292 @@
+{
+  "video": "https://www.youtube.com/watch?v=Yt_l9lf9v7A",
+  "start_seconds": 37.4,
+  "fps": 15,
+  "count": 40,
+  "model": "gemini-3.1-flash-image",
+  "operation": "imgen edit",
+  "frames": [
+    {
+      "number": 1,
+      "sample_seconds": 37.4,
+      "job": "b4092ab6-e88b-4257-bfa4-471c6ebc9a3d",
+      "source": "idle-to-idle/source/01.jpg",
+      "edit": "idle-to-idle/edits/01.webp"
+    },
+    {
+      "number": 2,
+      "sample_seconds": 37.4667,
+      "job": "2fe40860-f187-4948-8779-ffbbb1fb82a8",
+      "source": "idle-to-idle/source/02.jpg",
+      "edit": "idle-to-idle/edits/02.webp"
+    },
+    {
+      "number": 3,
+      "sample_seconds": 37.5333,
+      "job": "f9e47494-8a78-4ab3-9915-15fe3c91b81c",
+      "source": "idle-to-idle/source/03.jpg",
+      "edit": "idle-to-idle/edits/03.webp"
+    },
+    {
+      "number": 4,
+      "sample_seconds": 37.6,
+      "job": "18c5972a-ff79-44ff-a31c-6a7dbb7a70a5",
+      "source": "idle-to-idle/source/04.jpg",
+      "edit": "idle-to-idle/edits/04.webp"
+    },
+    {
+      "number": 5,
+      "sample_seconds": 37.6667,
+      "job": "78d18b6c-8e7f-4a4a-8861-fcafd070dedb",
+      "source": "idle-to-idle/source/05.jpg",
+      "edit": "idle-to-idle/edits/05.webp"
+    },
+    {
+      "number": 6,
+      "sample_seconds": 37.7333,
+      "job": "aa9647a3-f4b8-46fd-b7b3-eb528d44ec0f",
+      "source": "idle-to-idle/source/06.jpg",
+      "edit": "idle-to-idle/edits/06.webp"
+    },
+    {
+      "number": 7,
+      "sample_seconds": 37.8,
+      "job": "954a1cd0-93ce-479a-aa12-bac44256159f",
+      "source": "idle-to-idle/source/07.jpg",
+      "edit": "idle-to-idle/edits/07.webp"
+    },
+    {
+      "number": 8,
+      "sample_seconds": 37.8667,
+      "job": "ab0e4b8d-fde4-4740-8244-7fa71a5e5715",
+      "source": "idle-to-idle/source/08.jpg",
+      "edit": "idle-to-idle/edits/08.webp",
+      "prompt": "Tint only the existing glove fabric olive green, preserving the photograph pixel for pixel everywhere else."
+    },
+    {
+      "number": 9,
+      "sample_seconds": 37.9333,
+      "job": "44e9188d-de24-4aed-98cb-55488ea8c40b",
+      "source": "idle-to-idle/source/09.jpg",
+      "edit": "idle-to-idle/edits/09.webp"
+    },
+    {
+      "number": 10,
+      "sample_seconds": 38.0,
+      "job": "d3e633c1-95a4-4e61-91bc-31cebcbdbcee",
+      "source": "idle-to-idle/source/10.jpg",
+      "edit": "idle-to-idle/edits/10.webp"
+    },
+    {
+      "number": 11,
+      "sample_seconds": 38.0667,
+      "job": "d704b236-b3fc-4cd2-8855-370ad6074490",
+      "source": "idle-to-idle/source/11.jpg",
+      "edit": "idle-to-idle/edits/11.webp",
+      "prompt": "Tint only the existing glove fabric olive green, preserving the photograph pixel for pixel everywhere else."
+    },
+    {
+      "number": 12,
+      "sample_seconds": 38.1333,
+      "job": "31aff782-c106-4886-8621-e2e3f0b254c8",
+      "source": "idle-to-idle/source/12.jpg",
+      "edit": "idle-to-idle/edits/12.webp"
+    },
+    {
+      "number": 13,
+      "sample_seconds": 38.2,
+      "job": "03ce056a-2dff-4369-a6c0-69fadf73d053",
+      "source": "idle-to-idle/source/13.jpg",
+      "edit": "idle-to-idle/edits/13.webp"
+    },
+    {
+      "number": 14,
+      "sample_seconds": 38.2667,
+      "job": "5b42b906-65c1-4bcd-a470-d4f8486a9fdc",
+      "source": "idle-to-idle/source/14.jpg",
+      "edit": "idle-to-idle/edits/14.webp"
+    },
+    {
+      "number": 15,
+      "sample_seconds": 38.3333,
+      "job": "9787573d-c7e6-4bc4-9e42-836bbaa12393",
+      "source": "idle-to-idle/source/15.jpg",
+      "edit": "idle-to-idle/edits/15.webp"
+    },
+    {
+      "number": 16,
+      "sample_seconds": 38.4,
+      "job": "b22c2b05-a255-4509-824e-ad3044a3713e",
+      "source": "idle-to-idle/source/16.jpg",
+      "edit": "idle-to-idle/edits/16.webp"
+    },
+    {
+      "number": 17,
+      "sample_seconds": 38.4667,
+      "job": "09d4648c-a80c-4332-b2af-56f471525abc",
+      "source": "idle-to-idle/source/17.jpg",
+      "edit": "idle-to-idle/edits/17.webp"
+    },
+    {
+      "number": 18,
+      "sample_seconds": 38.5333,
+      "job": "cc6d989e-e35c-4953-8273-9d9848c71b0f",
+      "source": "idle-to-idle/source/18.jpg",
+      "edit": "idle-to-idle/edits/18.webp"
+    },
+    {
+      "number": 19,
+      "sample_seconds": 38.6,
+      "job": "2e85116e-7d8b-4f0e-905e-8313599ce9a9",
+      "source": "idle-to-idle/source/19.jpg",
+      "edit": "idle-to-idle/edits/19.webp"
+    },
+    {
+      "number": 20,
+      "sample_seconds": 38.6667,
+      "job": "f6eff03f-6deb-49b0-9b41-cf45c0b19673",
+      "source": "idle-to-idle/source/20.jpg",
+      "edit": "idle-to-idle/edits/20.webp"
+    },
+    {
+      "number": 21,
+      "sample_seconds": 38.7333,
+      "job": "388a0221-3e6c-4a03-b573-7f639e92939c",
+      "source": "idle-to-idle/source/21.jpg",
+      "edit": "idle-to-idle/edits/21.webp"
+    },
+    {
+      "number": 22,
+      "sample_seconds": 38.8,
+      "job": "aa44f4c0-fc7e-4ad5-9dbb-a60f80bc3164",
+      "source": "idle-to-idle/source/22.jpg",
+      "edit": "idle-to-idle/edits/22.webp"
+    },
+    {
+      "number": 23,
+      "sample_seconds": 38.8667,
+      "job": "4ee14070-6f08-42a8-883c-d606215fbf8b",
+      "source": "idle-to-idle/source/23.jpg",
+      "edit": "idle-to-idle/edits/23.webp"
+    },
+    {
+      "number": 24,
+      "sample_seconds": 38.9333,
+      "job": "3136eb2d-9ebc-4d2a-9a04-818a2f8b7815",
+      "source": "idle-to-idle/source/24.jpg",
+      "edit": "idle-to-idle/edits/24.webp"
+    },
+    {
+      "number": 25,
+      "sample_seconds": 39.0,
+      "job": "5a7b7b28-b26a-40ec-bf42-fec452b7ea20",
+      "source": "idle-to-idle/source/25.jpg",
+      "edit": "idle-to-idle/edits/25.webp"
+    },
+    {
+      "number": 26,
+      "sample_seconds": 39.0667,
+      "job": "6eb62a7d-971b-4a24-98a0-f871a9f32d74",
+      "source": "idle-to-idle/source/26.jpg",
+      "edit": "idle-to-idle/edits/26.webp"
+    },
+    {
+      "number": 27,
+      "sample_seconds": 39.1333,
+      "job": "0d17522b-6055-4fae-be7d-482e26693f03",
+      "source": "idle-to-idle/source/27.jpg",
+      "edit": "idle-to-idle/edits/27.webp"
+    },
+    {
+      "number": 28,
+      "sample_seconds": 39.2,
+      "job": "46c52a40-f91e-4624-a4ed-bb3975639b17",
+      "source": "idle-to-idle/source/28.jpg",
+      "edit": "idle-to-idle/edits/28.webp"
+    },
+    {
+      "number": 29,
+      "sample_seconds": 39.2667,
+      "job": "47ab9e79-854c-495b-9c24-b17413519a94",
+      "source": "idle-to-idle/source/29.jpg",
+      "edit": "idle-to-idle/edits/29.webp"
+    },
+    {
+      "number": 30,
+      "sample_seconds": 39.3333,
+      "job": "e6baef52-921d-4f3e-8e19-974a21e8809d",
+      "source": "idle-to-idle/source/30.jpg",
+      "edit": "idle-to-idle/edits/30.webp"
+    },
+    {
+      "number": 31,
+      "sample_seconds": 39.4,
+      "job": "a7b216d4-de8a-402a-b8fb-a4c99975b1dc",
+      "source": "idle-to-idle/source/31.jpg",
+      "edit": "idle-to-idle/edits/31.webp"
+    },
+    {
+      "number": 32,
+      "sample_seconds": 39.4667,
+      "job": "7607cef8-957e-40b0-a713-306a2320f663",
+      "source": "idle-to-idle/source/32.jpg",
+      "edit": "idle-to-idle/edits/32.webp"
+    },
+    {
+      "number": 33,
+      "sample_seconds": 39.5333,
+      "job": "abcab010-8d55-4326-8b08-42951b4b56a5",
+      "source": "idle-to-idle/source/33.jpg",
+      "edit": "idle-to-idle/edits/33.webp"
+    },
+    {
+      "number": 34,
+      "sample_seconds": 39.6,
+      "job": "894a7a67-34c7-4a57-947d-a10f114147dd",
+      "source": "idle-to-idle/source/34.jpg",
+      "edit": "idle-to-idle/edits/34.webp"
+    },
+    {
+      "number": 35,
+      "sample_seconds": 39.6667,
+      "job": "b29c12df-e345-4fc7-a3e6-687f146e907a",
+      "source": "idle-to-idle/source/35.jpg",
+      "edit": "idle-to-idle/edits/35.webp"
+    },
+    {
+      "number": 36,
+      "sample_seconds": 39.7333,
+      "job": "06289514-d723-4818-81a2-80e349935aa0",
+      "source": "idle-to-idle/source/36.jpg",
+      "edit": "idle-to-idle/edits/36.webp"
+    },
+    {
+      "number": 37,
+      "sample_seconds": 39.8,
+      "job": "5a819859-7cea-4c12-8bc6-33d64862416c",
+      "source": "idle-to-idle/source/37.jpg",
+      "edit": "idle-to-idle/edits/37.webp"
+    },
+    {
+      "number": 38,
+      "sample_seconds": 39.8667,
+      "job": "64e43671-8c08-45b6-bb5f-7dbdd39b381b",
+      "source": "idle-to-idle/source/38.jpg",
+      "edit": "idle-to-idle/edits/38.webp"
+    },
+    {
+      "number": 39,
+      "sample_seconds": 39.9333,
+      "job": "0d64c406-ac65-43a3-90be-23002a0e3494",
+      "source": "idle-to-idle/source/39.jpg",
+      "edit": "idle-to-idle/edits/39.webp"
+    },
+    {
+      "number": 40,
+      "sample_seconds": 40.0,
+      "job": "22c6a357-029d-4799-bdb4-147c663b8de0",
+      "source": "idle-to-idle/source/40.jpg",
+      "edit": "idle-to-idle/edits/40.webp"
+    }
+  ]
+}

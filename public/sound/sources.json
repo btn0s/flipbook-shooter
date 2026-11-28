@@ -1,0 +1,380 @@
+{
+  "studio": "https://github.com/LuminaBench/lumina-sfx",
+  "revision": "81939e56b880532b2cb094954a50c5aa7a2ea302",
+  "recipes": {
+    "stone-walk": "stride-concrete",
+    "stone-run": "stride-concrete",
+    "stone-pivot": "stride-concrete",
+    "stone-land": "concrete-short-hop-landing",
+    "gravel-walk": "stride-gravel",
+    "gravel-run": "stride-gravel",
+    "gravel-pivot": "stride-gravel",
+    "gravel-land": "loose-gravel-short-hop-landing",
+    "metal-walk": "stride-metal-stairs",
+    "metal-run": "stride-metal-stairs",
+    "metal-pivot": "stride-metal-stairs",
+    "metal-land": "hollow-metal-short-hop-landing",
+    "wood-walk": "stride-hardwood",
+    "wood-run": "stride-hardwood",
+    "wood-pivot": "stride-hardwood",
+    "wood-land": "wood-planks-short-hop-landing",
+    "dirt-walk": "stride-sand",
+    "dirt-run": "stride-sand",
+    "dirt-pivot": "stride-sand",
+    "dirt-land": "dune-sand-short-hop-landing",
+    "rug-walk": "stride-concrete",
+    "rug-run": "stride-concrete",
+    "rug-pivot": "stride-concrete",
+    "rug-land": "concrete-short-hop-landing",
+    "loop-shutter": "wind-pumping-a-loose-shutter-loop",
+    "loop-sparrows": "sparrows-in-a-garden-hedge-loop",
+    "loop-diesel": "diesel-truck-idle-loop",
+    "loop-platform": "draft-across-an-empty-station-platform-sustained-current-loop",
+    "loop-grass": "dry-grass-wind-loop",
+    "loop-insects": "crickets-beneath-a-half-open-window-loop",
+    "m4-shot": "assault-rifle",
+    "akm-shot": "patrol-autocarbine-close-dry-report",
+    "pistol-shot": "long-slide-target-pistol-close-dry-report",
+    "makarov-shot": "compact-arcade-pistol-dry-snap",
+    "blast": "grenade-explosion",
+    "device-blast": "quarry-spoil-bank-single-concussive-blast",
+    "plant": "editing-keypad-three-taps",
+    "defuse": "field-satchel-buckle-release",
+    "disarmed": "field-satchel-buckle-seat",
+    "knife-swing": "knife-pass-by-the-sleeve",
+    "hit": "hitmarker-cloth-and-sharp-tick",
+    "plate": "blacksmith-anvil-strike",
+    "beep": "appliance-timer-warning-single-beep",
+    "gear": "light-scout-armor-plate-rustle",
+    "rifle-draw": "harness-strap-pulled-through-ring",
+    "rifle-holster": "padded-sling-strap-and-swivel-creak",
+    "sidearm-draw": "field-satchel-buckle-release",
+    "sidearm-holster": "field-satchel-buckle-seat",
+    "knife-draw": "magnetic-sheath-heavy-blade-draw",
+    "knife-holster": "leather-strap-flex",
+    "m4-out": "magazine-release-drop",
+    "m4-in": "carbine-prop-reload-quick-soft-polymer-seat",
+    "m4-close": "reload-mag-rack",
+    "akm-out": "magazine-release-drop",
+    "akm-in": "carbine-prop-reload-heavy-alloy-slot",
+    "akm-close": "pump-action-slide",
+    "pistol-out": "magazine-release-drop",
+    "pistol-in": "prop-sidearm-reload-heavy-magazine-catch",
+    "pistol-close": "prop-sidearm-reload-short-slider-and-seat",
+    "makarov-out": "magazine-release-drop",
+    "makarov-in": "modular-prop-insert-and-retention-click",
+    "makarov-close": "prop-sidearm-reload-short-slider-and-seat",
+    "wood-break": "hardwood-panel-hit-by-arcade-projectile",
+    "glass-break": "window-glass-shatter"
+  },
+  "recordings": [
+    {
+      "title": "concrete_17a_boots_walk.wav",
+      "author": "sturmankin",
+      "url": "https://freesound.org/people/sturmankin/sounds/272253/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Walking on wet asphalt",
+      "author": "SpinOpel",
+      "url": "https://freesound.org/people/SpinOpel/sounds/835102/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/495390/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "SQUEEKY SNEAKERS ON TILE",
+      "author": "klangfabrik",
+      "url": "https://freesound.org/people/klangfabrik/sounds/479138/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Footsteps_Mountain_Boots_Gravel_Mono.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Footsteps on Metal",
+      "author": "IENBA",
+      "url": "https://freesound.org/people/IENBA/sounds/698697/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Metal Stairs Foot Steps",
+      "author": "sagamusix",
+      "url": "https://freesound.org/people/sagamusix/sounds/452421/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-24"
+    },
+    {
+      "title": "Footsteps on wood floor",
+      "author": "IENBA",
+      "url": "https://freesound.org/people/IENBA/sounds/485421/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-24"
+    },
+    {
+      "title": "Hiking Boot Footsteps on Wooden Planks",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521589/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Footsteps on Sand.wav",
+      "author": "BrendanSound12",
+      "url": "https://freesound.org/people/BrendanSound12/sounds/445155/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Digging in wet course sand (1)",
+      "author": "f3bbbo",
+      "url": "https://freesound.org/people/f3bbbo/sounds/651292/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Big door creak.wav",
+      "author": "jemburyturner",
+      "url": "https://freesound.org/people/jemburyturner/sounds/273466/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Rustling foliage.WAV",
+      "author": "DDT197",
+      "url": "https://freesound.org/people/DDT197/sounds/445788/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "House sparrow.wav",
+      "author": "straget",
+      "url": "https://freesound.org/people/straget/sounds/404663/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "FORD LTL 9000_engine start and idle.wav",
+      "author": "YellowJacketStudios",
+      "url": "https://freesound.org/people/YellowJacketStudios/sounds/435656/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Whistling wind at marina",
+      "author": "richwise",
+      "url": "https://freesound.org/people/richwise/sounds/796396/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Dry Grasses in Wind",
+      "author": "flumpytripod",
+      "url": "https://freesound.org/people/flumpytripod/sounds/845415/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-27"
+    },
+    {
+      "title": "Night crickets",
+      "author": "Vrymaa",
+      "url": "https://freesound.org/people/Vrymaa/sounds/734642/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Rustling Leaves.wav",
+      "author": "FunWithSound",
+      "url": "https://freesound.org/people/FunWithSound/sounds/406099/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Rifle Gun Shot AK47. close recording in a shooting range.",
+      "author": "felix.blume",
+      "url": "https://freesound.org/people/felix.blume/sounds/136399/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Two close range shots.wav",
+      "author": "moosegravy",
+      "url": "https://freesound.org/people/moosegravy/sounds/435405/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Explosion in a can",
+      "author": "SamsterBirdies",
+      "url": "https://freesound.org/people/SamsterBirdies/sounds/587887/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Bouncing Shell Casings (Various Sizes)",
+      "author": "GryffDavid",
+      "url": "https://freesound.org/people/GryffDavid/sounds/318964/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Baretta_22_ pistol _shots_1",
+      "author": "TheGreenEyedGhost",
+      "url": "https://freesound.org/people/TheGreenEyedGhost/sounds/707777/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Tank Tread",
+      "author": "77Pacer",
+      "url": "https://freesound.org/people/77Pacer/sounds/425271/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Firecracker Explosion",
+      "author": "unfa",
+      "url": "https://freesound.org/people/unfa/sounds/609588/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Concrete Breaks Several Denoised",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/843339/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Foley_Rocks_Stones_Impacts_Mono.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/567701/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Jump Into Gravel.MP3",
+      "author": "EchoCinematics",
+      "url": "https://freesound.org/people/EchoCinematics/sounds/132901/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Light Switch ON / OFF",
+      "author": "FillSoko",
+      "url": "https://freesound.org/people/FillSoko/sounds/257958/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Leather",
+      "author": "Vendarro",
+      "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "2 SEAT BELT CLICKS.wav",
+      "author": "metrostock99",
+      "url": "https://freesound.org/people/metrostock99/sounds/345064/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Knife Swing 1_3",
+      "author": "Joao_Janz",
+      "url": "https://freesound.org/people/Joao_Janz/sounds/485267/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Normal click",
+      "author": "Breviceps",
+      "url": "https://freesound.org/people/Breviceps/sounds/448086/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Metal Hit Clang",
+      "author": "dslrguide",
+      "url": "https://freesound.org/people/dslrguide/sounds/321481/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Microwave Beeps",
+      "author": "joe_anderson22",
+      "url": "https://freesound.org/people/joe_anderson22/sounds/389214/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Light Metal Chain Shake",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/874471/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Skates on Ice.wav",
+      "author": "Rehanjo",
+      "url": "https://freesound.org/people/Rehanjo/sounds/593623/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "SWITCH BUTTON PRESSING.wav",
+      "author": "EricsSoundschmiede",
+      "url": "https://freesound.org/people/EricsSoundschmiede/sounds/457411/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Pump Action Shotgun Reload",
+      "author": "AugustSandberg",
+      "url": "https://freesound.org/people/AugustSandberg/sounds/508746/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "mechanism.mp3",
+      "author": "Rhulk",
+      "url": "https://freesound.org/people/Rhulk/sounds/245462/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Wrench Clanking",
+      "author": "magnuswaker",
+      "url": "https://freesound.org/people/magnuswaker/sounds/530074/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Wooden Object Snapping",
+      "author": "CheatinSloth",
+      "url": "https://freesound.org/people/CheatinSloth/sounds/738787/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Glass Break",
+      "author": "unfa",
+      "url": "https://freesound.org/people/unfa/sounds/221528/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    }
+  ]
+}

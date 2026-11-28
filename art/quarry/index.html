@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarry playtest</title>
+<style>body{margin:0;color:var(--foreground);font:14px system-ui}img{width:100%;height:auto;display:block;border-radius:6px}nav{display:flex;gap:6px;margin-top:6px}button{border:1px solid var(--border,#777);color:inherit;background:transparent;border-radius:4px;font:inherit;padding:5px 12px;cursor:pointer}button[aria-pressed=true]{background:var(--secondary,#8884)}</style>
+<img src="line.jpg" width="1200" height="710" alt="The six plates seen from the firing line">
+<nav aria-label="Range views"><button data-view="line" aria-pressed="true">Firing line</button><button data-view="strafe" aria-pressed="false">Side view</button></nav>
+<script>const image=document.querySelector('img');for(const button of document.querySelectorAll('button'))button.onclick=()=>{image.src=button.dataset.view+'.jpg';image.alt=button.textContent+' in the quarry';for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',String(button===other))}</script>

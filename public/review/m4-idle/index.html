@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 idle · style comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#777);font:14px/1.4 system-ui}main{max-width:1400px;margin:auto}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}figure{min-width:0;margin:0}figcaption{font-weight:600;margin-bottom:4px}canvas{display:block;width:100%;height:auto;background:#bcb7b1;border-radius:3px}nav{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px}button{font:inherit;color:inherit;border:1px solid #8888;border-radius:4px;background:transparent;padding:4px 8px;cursor:pointer}button[aria-pressed=true]{border-color:currentColor;font-weight:650}output{margin-left:auto;font-variant-numeric:tabular-nums} @media(max-width:520px){section{grid-template-columns:1fr 1fr}figure.raw{grid-column:1/-1;max-width:50%;order:3}}
+</style>
+<main>
+<section>
+ <figure><figcaption>Original</figcaption><canvas width="528" height="288" aria-label="Photographic source exposure"></canvas></figure>
+ <figure class="raw"><figcaption>Raw imgen edit</figcaption><canvas width="528" height="288" aria-label="Direct imgen output"></canvas></figure>
+ <figure><figcaption>Gritty retro study</figcaption><canvas width="528" height="288" aria-label="Registered study sprite"></canvas>
+ <label>Photo wipe <input id="wipe" type="range" min="0" max="528" value="0" aria-label="Wipe the original photograph over the game sprite"></label></figure>
+</section>
+<nav aria-label="Inspect idle exposures"><button id="play">Pause loop</button><button data-index="0">3514</button><button data-index="1">3526</button><button data-index="2">3537</button><button id="backdrop">Dark ground</button><output></output></nav>
+</main>
+<script>
+const sheet = new Image(), cells = [...document.querySelectorAll('canvas')], order=[0,1,2,1], ids=[3514,3526,3537];
+const play=document.querySelector('#play'), backdrop=document.querySelector('#backdrop'), buttons=[...document.querySelectorAll('[data-index]')];
+const wipe=document.querySelector('#wipe');
+let beat=0, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, dark=false, last=0;
+function paint(){
+ if (!sheet.complete || !sheet.naturalWidth) return;
+ const index=order[beat];
+ cells.forEach((canvas,column)=>{
+   const ctx=canvas.getContext('2d');ctx.fillStyle=dark?'#272a2c':'#c5beb8';ctx.fillRect(0,0,528,288);
+   ctx.drawImage(sheet,528*column,288*index,528,288,0,0,528,288);
+   const width=wipe.valueAsNumber;
+   if(column===2 && width>0){
+     ctx.fillRect(0,0,width,288);
+     ctx.drawImage(sheet,0,288*index,width,288,0,0,width,288);
+   }
+ });
+ play.textContent=playing?'Pause loop':'Play loop';backdrop.textContent=dark?'Light ground':'Dark ground';
+ document.querySelector('output').textContent='Frame '+ids[index];
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!playing && i===index)));
+}
+function tick(t){
+ if(playing && t-last>=200){const steps=Math.floor((t-last)/200);beat=(beat+steps)%order.length;last+=steps*200;paint()}
+ requestAnimationFrame(tick)
+}
+play.onclick=()=>{playing=!playing;last=performance.now();paint()};
+buttons.forEach((b,i)=>b.onclick=()=>{playing=false;beat=i;paint()});
+backdrop.onclick=()=>{dark=!dark;paint()};
+wipe.oninput=paint;
+sheet.onload=()=>{last=performance.now();paint()};
+sheet.src='comparison.webp';requestAnimationFrame(tick);
+</script>
+</html>

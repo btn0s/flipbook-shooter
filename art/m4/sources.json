@@ -1,0 +1,254 @@
+{
+  "creator": "Python",
+  "url": "https://www.youtube.com/watch?v=ysGPimPpw5A",
+  "source_fps": 60,
+  "model": "gemini-3.1-flash-image",
+  "prompt": "For a realistic game, tint only the existing glove fabric olive green, preserving the photograph pixel for pixel everywhere else.",
+  "frames": [
+    {
+      "pose": "hip",
+      "frame": 3514,
+      "seconds": 58.56667,
+      "job": "0fc5a1e3-7c24-4474-85e3-d322538ca59a",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "hip-mid",
+      "frame": 3526,
+      "seconds": 58.76667,
+      "job": "83652b98-2555-4365-bd28-f3c8cc885fea",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "breath",
+      "frame": 3537,
+      "seconds": 58.95,
+      "job": "edf31885-4b97-4845-ad37-4adf438b8c4c",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "kick",
+      "frame": 3558,
+      "seconds": 59.3,
+      "job": "8990c205-fb37-4393-a19a-6556cd3e47b7",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "lift1",
+      "frame": 3613,
+      "seconds": 60.21667,
+      "job": "6107d9a0-0061-4ac3-94aa-eeb2d34c8eb1",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "lift2",
+      "frame": 3621,
+      "seconds": 60.35,
+      "job": "d16aad30-2e31-4597-b20f-29ec83318822",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "lift3",
+      "frame": 3629,
+      "seconds": 60.48333,
+      "job": "ca4d5cb3-bc81-4066-a95a-20098dbf3a1b",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "aim",
+      "frame": 3677,
+      "seconds": 61.28333,
+      "job": "0628d1dc-9b7f-4590-b675-28b3c6c6127f",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "aim-mid",
+      "frame": 3693,
+      "seconds": 61.55,
+      "job": "27227444-3163-4822-9ec8-31560281445d",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "aim-b",
+      "frame": 3709,
+      "seconds": 61.81667,
+      "job": "5b510dac-78c9-4579-9092-4aab3e9e9d05",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "aim-kick",
+      "frame": 3686,
+      "seconds": 61.43333,
+      "job": "8935d049-22bd-4662-b404-5a76a89efda0",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "carry1",
+      "frame": 102,
+      "seconds": 1.7,
+      "job": "3e3d4968-c3c5-45fa-a8b0-bf07c6a8ad07",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "carry2",
+      "frame": 94,
+      "seconds": 1.56667,
+      "job": "1cc3e458-38ee-4036-b89e-1beeb7e54828",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "carry3",
+      "frame": 88,
+      "seconds": 1.46667,
+      "job": "fefc1ef2-cd10-4f3d-9ce9-b8cb86bf7d98",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "carry4",
+      "frame": 84,
+      "seconds": 1.4,
+      "job": "5b08ba14-20c4-4e98-a972-d601df3de075",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "carry5",
+      "frame": 81,
+      "seconds": 1.35,
+      "job": "24f3ce5b-14e1-401b-8948-b25460884b26",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-01",
+      "frame": 1700,
+      "seconds": 28.33333,
+      "job": "a91bd44c-bff2-47d9-8d46-1729b44d4b89",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-02",
+      "frame": 1712,
+      "seconds": 28.53333,
+      "job": "6ec445c3-6586-4d10-911e-4c3f2311f800",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-03",
+      "frame": 1724,
+      "seconds": 28.73333,
+      "job": "3bd64652-1ec7-4ed0-9bd8-b187e1315f5a",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-04",
+      "frame": 1736,
+      "seconds": 28.93333,
+      "job": "54b380b6-872a-47c8-b325-3f3654c61d46",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-05",
+      "frame": 1748,
+      "seconds": 29.13333,
+      "job": "e5a40b1f-08c1-4a67-9395-de286f90ac0c",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-06",
+      "frame": 1760,
+      "seconds": 29.33333,
+      "job": "50dd051d-5c93-42b2-a5a8-da160a39d7e2",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-07",
+      "frame": 1772,
+      "seconds": 29.53333,
+      "job": "c1fea65b-4d5a-42d9-8901-8483e86c048b",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-08",
+      "frame": 1784,
+      "seconds": 29.73333,
+      "job": "9f1dd9b8-9d2b-4130-abfb-7cba22860f66",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-09",
+      "frame": 1796,
+      "seconds": 29.93333,
+      "job": "b24bfcc1-c02a-486c-9faf-a2cf3a6997e5",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-10",
+      "frame": 1808,
+      "seconds": 30.13333,
+      "job": "36d0285e-6a21-468a-8d84-1ba1d14b753f",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-11",
+      "frame": 1820,
+      "seconds": 30.33333,
+      "job": "ed995a3e-f26d-49cb-84f8-0704e2e51c0a",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-12",
+      "frame": 1832,
+      "seconds": 30.53333,
+      "job": "6f3e8030-e216-44f1-b31f-582edbe653f5",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-13",
+      "frame": 1844,
+      "seconds": 30.73333,
+      "job": "ac262425-f90e-4861-81a3-8cf87d4f3ad0",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-14",
+      "frame": 1856,
+      "seconds": 30.93333,
+      "job": "7dff9a74-01db-4b44-b78f-37419fc6efeb",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "reload-15",
+      "frame": 1868,
+      "seconds": 31.13333,
+      "job": "c734272b-0d9c-4c4f-afb2-a3d55cc856a2",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "turn1",
+      "frame": 186,
+      "seconds": 3.1,
+      "job": "fef532e1-328c-40d2-8ef9-4b2787a30790",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "turn2",
+      "frame": 181,
+      "seconds": 3.01667,
+      "job": "172b2163-860c-4351-ae90-672e22048252",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "turn3",
+      "frame": 177,
+      "seconds": 2.95,
+      "job": "f8e34a3a-e2dd-45d7-878e-8baf65c7c999",
+      "color": "imgen fabric chroma"
+    },
+    {
+      "pose": "tip",
+      "frame": 78,
+      "seconds": 1.3,
+      "job": "bf2c3b16-f22d-4902-87ea-7f2d16b1e43f",
+      "color": "imgen fabric chroma"
+    }
+  ]
+}

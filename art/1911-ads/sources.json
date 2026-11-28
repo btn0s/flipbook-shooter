@@ -1,0 +1,63 @@
+{
+  "lift1": {
+    "source": "art/python-frames/m1911-lift1.jpg",
+    "seconds": 52.23,
+    "job": "78bee754-0f3e-4014-b9bc-0fe9e6a906f9",
+    "model": "gemini-3.1-flash-image",
+    "anchor": null
+  },
+  "lift2": {
+    "source": "art/python-frames/m1911-lift2.jpg",
+    "seconds": 52.33,
+    "job": "caadf470-3721-49ad-b76e-663b497e47e2",
+    "model": "gemini-3.1-flash-image",
+    "anchor": null
+  },
+  "lift3": {
+    "source": "art/python-frames/m1911-lift3.jpg",
+    "seconds": 52.43,
+    "job": "b39e414f-7613-4806-be17-7bf251101bfe",
+    "model": "gemini-3.1-flash-image",
+    "anchor": null
+  },
+  "aim": {
+    "source": "art/python-frames/m1911-aim.jpg",
+    "seconds": 52.9733,
+    "job": "27d18bd4-4724-49a8-a8d7-041a93f1732e",
+    "model": "gemini-3.1-flash-image",
+    "anchor": [
+      480,
+      273
+    ]
+  },
+  "aim-mid": {
+    "source": "art/python-frames/m1911-aim-mid.jpg",
+    "seconds": 53.14,
+    "job": "f48e3396-2997-451f-90d2-383c8bfbf473",
+    "model": "gemini-3.1-flash-image",
+    "anchor": [
+      478,
+      274
+    ]
+  },
+  "aim-b": {
+    "source": "art/python-frames/m1911-aim-b.jpg",
+    "seconds": 53.3067,
+    "job": "545040f1-dfdc-4d36-8694-94a0763a06fe",
+    "model": "gemini-3.1-flash-image",
+    "anchor": [
+      476.5,
+      273.5
+    ]
+  },
+  "aim-kick": {
+    "source": "art/python-frames/m1911-aim-kick.jpg",
+    "seconds": 55.8067,
+    "job": "8311879b-80bd-411c-a7e2-937855777c41",
+    "model": "gemini-3.1-flash-image",
+    "anchor": [
+      478,
+      274
+    ]
+  }
+}

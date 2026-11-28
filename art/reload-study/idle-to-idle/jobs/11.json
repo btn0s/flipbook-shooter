@@ -1,0 +1,6 @@
+{
+  "job": "d704b236-b3fc-4cd2-8855-370ad6074490",
+  "source": "source/11.jpg",
+  "edit": "edits/11.webp",
+  "prompt": "Tint only the existing glove fabric olive green, preserving the photograph pixel for pixel everywhere else."
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Open Range</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="world"></div>
+    <div id="shade"></div>
+    <div id="hud" hidden>
+      <section id="match-hud" hidden aria-label="Round status">
+        <div id="match-line"><span id="round"></span><strong id="clock"></strong><span id="score"></span></div>
+        <div id="objective"></div><progress id="interaction" value="0" max="1" hidden></progress>
+      </section>
+      <span id="health"></span>
+      <div id="reticle"></div>
+      <div id="loadout">
+        <strong id="ammo">30</strong><span id="weapon">M4</span
+        ><small id="weaponstate">IDLE</small>
+      </div>
+    </div>
+    <main id="panel" aria-label="Range menu">
+      <div class="content">
+        <p id="mode-title">Search and Destroy</p>
+        <div class="location">
+        <h1 id="map-heading">Spice Court</h1>
+        <label id="map-control" for="map-picker"><select id="map-picker" aria-label="Choose map"></select></label>
+        </div>
+        <p id="room-note"></p>
+        <fieldset id="team-picker" disabled>
+          <legend>Choose your team</legend>
+          <label><input type="radio" name="team" value="usa"> <b>USA</b> <small>M4 · 1911</small></label>
+          <label><input type="radio" name="team" value="opposition"> <b>Opposition</b> <small>AKM · Makarov</small></label>
+        </fieldset>
+        <button id="start" disabled>Loading range…</button>
+        <p id="note" role="status"></p>
+        <nav aria-label="Range tools">
+          <button id="invite">Invite link</button>
+          <button id="leave-match" hidden>Leave match</button>
+          <a id="mode-link" href="?practice">Practice range</a>
+          <button id="controls" aria-haspopup="dialog">Options</button>
+        </nav>
+      </div>
+      <dialog id="bindings" aria-labelledby="bindings-title">
+        <div class="dialog-heading">
+          <h2 id="bindings-title">Options</h2>
+          <form method="dialog"><button autofocus>Close</button></form>
+        </div>
+        <label class="style-control">
+          Visual style
+          <select id="viewmodel-style" disabled>
+            <option value="original">Original photograph</option>
+            <option value="gritty-pixels" selected>Gritty retro pixels</option>
+          </select>
+        </label>
+        <h3>Controls</h3>
+        <dl>
+          <dt data-key="WASD" data-pad="Left stick">WASD</dt>
+          <dd>Move</dd>
+          <dt data-key="Mouse" data-pad="Right stick">Mouse</dt>
+          <dd>Look</dd>
+          <dt data-key="LMB" data-pad="RT / R2">LMB</dt>
+          <dd>Fire or slash</dd>
+          <dt data-key="RMB" data-pad="LT / L2">RMB</dt>
+          <dd>Hold to aim</dd>
+          <dt data-key="1 / 2" data-pad="Y / △">1 / 2</dt>
+          <dd>Primary / sidearm</dd>
+          <dt data-key="3" data-pad="D-pad up">3</dt>
+          <dd>Equip knife</dd>
+          <dt data-key="F" data-pad="R3">F</dt>
+          <dd>Quick slash</dd>
+          <dt data-key="R" data-pad="X / □">R</dt>
+          <dd>Reload</dd>
+          <dt data-key="E" data-pad="LB / L1">E</dt><dd>Hold to plant or defuse</dd>
+          <dt data-key="G" data-pad="RB / R1">G</dt>
+          <dd>Throw grenade</dd>
+          <dt data-key="Shift / C" data-pad="L3 / B (○)">Shift / C</dt>
+          <dd>Sprint / crouch</dd>
+          <dt data-key="Space" data-pad="A / ×">Space</dt>
+          <dd>Jump</dd>
+          <dt data-key="Esc" data-pad="Menu / Options">Esc</dt>
+          <dd>Pause</dd>
+        </dl>
+        <p>V switches the visual style. On a controller, choose a team with D-pad left or right and press Menu / Options to enter.</p>
+        <nav>          <a href="/review/m4-idle/" target="_blank" rel="noopener">M4 frame study</a>
+          <a href="/credits.html" target="_blank" rel="noopener">Credits</a>
+</nav>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

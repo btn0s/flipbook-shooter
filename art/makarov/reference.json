@@ -1,0 +1,69 @@
+{
+  "title": "PM Makarov Comparison in 50 Different Games",
+  "creator": "PC Gaming Videos",
+  "url": "https://www.youtube.com/watch?v=PfghH3L5Jsc",
+  "game": "Call of Duty: Modern Warfare (2019)",
+  "fps": 60,
+  "sourceFrames": {
+    "idle": [
+      345,
+      349,
+      353,
+      349
+    ],
+    "fire": [
+      357,
+      345
+    ],
+    "raise": [
+      415,
+      417,
+      419,
+      421
+    ],
+    "ads": [
+      426,
+      430,
+      464,
+      430
+    ],
+    "adsFire": [
+      474,
+      426
+    ],
+    "reload": [
+      345,
+      614,
+      621,
+      628,
+      635,
+      642,
+      649,
+      656,
+      663,
+      670,
+      677,
+      684,
+      691,
+      698,
+      705,
+      712,
+      719,
+      726,
+      733,
+      345
+    ],
+    "lower": [
+      421,
+      419,
+      417,
+      415
+    ]
+  },
+  "swapOffsetsY": [
+    0,
+    50,
+    118,
+    188
+  ]
+}

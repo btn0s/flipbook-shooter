@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarry playtest</title>
+<style>
+  body{margin:0;font:14px system-ui;color:var(--foreground)}
+  video{display:block;width:100%;height:auto;border-radius:6px}
+  nav{display:flex;gap:6px;margin-top:6px}
+  button{border:1px solid var(--border,#777);color:inherit;background:transparent;border-radius:4px;font:inherit;padding:5px 12px;cursor:pointer}
+  button[aria-pressed=true]{background:var(--secondary,#8884)}
+</style>
+<video controls playsinline preload="metadata" poster="sprint.jpg" src="sprint.mp4" aria-label="Sprint into ADS and fire"></video>
+<nav aria-label="Playtest clips">
+  <button data-clip="sprint" aria-pressed="true">Sprint into ADS</button>
+  <button data-clip="shot-effects" aria-pressed="false">Sixth plate and reset</button>
+</nav>
+<script>
+  const video = document.querySelector('video')
+  for (const button of document.querySelectorAll('button')) button.onclick = () => {
+    for (const other of document.querySelectorAll('button')) other.setAttribute('aria-pressed', String(button === other))
+    video.poster = button.dataset.clip + '.jpg'
+    video.src = button.dataset.clip + '.mp4'
+    video.setAttribute('aria-label', button.textContent)
+    video.play().catch(() => {})
+  }
+</script>
+</html>

@@ -1,0 +1,39 @@
+{
+  "creator": "Python",
+  "url": "https://www.youtube.com/watch?v=Yt_l9lf9v7A",
+  "source_fps": 60,
+  "model": "gemini-3.1-flash-image",
+  "prompt": "Tint only the existing glove fabric olive green, preserving the photograph pixel for pixel everywhere else.",
+  "frames": [
+    {
+      "frame": 54,
+      "seconds": 0.9,
+      "color": "source photograph; only the tip is visible"
+    },
+    {
+      "frame": 57,
+      "seconds": 0.95,
+      "job": "4c2c2957-caae-4927-921e-235144dd0098"
+    },
+    {
+      "frame": 59,
+      "seconds": 0.98333,
+      "job": "915d23d1-6227-49bd-9e88-983c566a4054"
+    },
+    {
+      "frame": 61,
+      "seconds": 1.01667,
+      "job": "0303d1d2-724d-4b71-b723-233d5207e5f1"
+    },
+    {
+      "frame": 63,
+      "seconds": 1.05,
+      "job": "c2fc2735-b336-4140-975b-9f9565c68210"
+    },
+    {
+      "frame": 65,
+      "seconds": 1.08333,
+      "job": "d5aadc87-d7cf-4af0-9fbd-a925b1fa560e"
+    }
+  ]
+}

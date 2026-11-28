@@ -1,0 +1,246 @@
+{
+  "method": "Source-frame composite. Olive chroma sampled from imgen frame 11 applied to warm glove panels. Source luminance and silhouette retained.",
+  "fps": 15,
+  "frames": [
+    {
+      "number": 1,
+      "source": "../idle-to-idle/source/01.jpg",
+      "raw_imgen": "../idle-to-idle/edits/01.webp",
+      "corrected": "frames/01.webp"
+    },
+    {
+      "number": 2,
+      "source": "../idle-to-idle/source/02.jpg",
+      "raw_imgen": "../idle-to-idle/edits/02.webp",
+      "corrected": "frames/02.webp"
+    },
+    {
+      "number": 3,
+      "source": "../idle-to-idle/source/03.jpg",
+      "raw_imgen": "../idle-to-idle/edits/03.webp",
+      "corrected": "frames/03.webp"
+    },
+    {
+      "number": 4,
+      "source": "../idle-to-idle/source/04.jpg",
+      "raw_imgen": "../idle-to-idle/edits/04.webp",
+      "corrected": "frames/04.webp"
+    },
+    {
+      "number": 5,
+      "source": "../idle-to-idle/source/05.jpg",
+      "raw_imgen": "../idle-to-idle/edits/05.webp",
+      "corrected": "frames/05.webp"
+    },
+    {
+      "number": 6,
+      "source": "../idle-to-idle/source/06.jpg",
+      "raw_imgen": "../idle-to-idle/edits/06.webp",
+      "corrected": "frames/06.webp"
+    },
+    {
+      "number": 7,
+      "source": "../idle-to-idle/source/07.jpg",
+      "raw_imgen": "../idle-to-idle/edits/07.webp",
+      "corrected": "frames/07.webp"
+    },
+    {
+      "number": 8,
+      "source": "../idle-to-idle/source/08.jpg",
+      "raw_imgen": "../idle-to-idle/edits/08.webp",
+      "corrected": "frames/08.webp"
+    },
+    {
+      "number": 9,
+      "source": "../idle-to-idle/source/09.jpg",
+      "raw_imgen": "../idle-to-idle/edits/09.webp",
+      "corrected": "frames/09.webp"
+    },
+    {
+      "number": 10,
+      "source": "../idle-to-idle/source/10.jpg",
+      "raw_imgen": "../idle-to-idle/edits/10.webp",
+      "corrected": "frames/10.webp"
+    },
+    {
+      "number": 11,
+      "source": "../idle-to-idle/source/11.jpg",
+      "raw_imgen": "../idle-to-idle/edits/11.webp",
+      "corrected": "frames/11.webp"
+    },
+    {
+      "number": 12,
+      "source": "../idle-to-idle/source/12.jpg",
+      "raw_imgen": "../idle-to-idle/edits/12.webp",
+      "corrected": "frames/12.webp"
+    },
+    {
+      "number": 13,
+      "source": "../idle-to-idle/source/13.jpg",
+      "raw_imgen": "../idle-to-idle/edits/13.webp",
+      "corrected": "frames/13.webp"
+    },
+    {
+      "number": 14,
+      "source": "../idle-to-idle/source/14.jpg",
+      "raw_imgen": "../idle-to-idle/edits/14.webp",
+      "corrected": "frames/14.webp"
+    },
+    {
+      "number": 15,
+      "source": "../idle-to-idle/source/15.jpg",
+      "raw_imgen": "../idle-to-idle/edits/15.webp",
+      "corrected": "frames/15.webp"
+    },
+    {
+      "number": 16,
+      "source": "../idle-to-idle/source/16.jpg",
+      "raw_imgen": "../idle-to-idle/edits/16.webp",
+      "corrected": "frames/16.webp"
+    },
+    {
+      "number": 17,
+      "source": "../idle-to-idle/source/17.jpg",
+      "raw_imgen": "../idle-to-idle/edits/17.webp",
+      "corrected": "frames/17.webp"
+    },
+    {
+      "number": 18,
+      "source": "../idle-to-idle/source/18.jpg",
+      "raw_imgen": "../idle-to-idle/edits/18.webp",
+      "corrected": "frames/18.webp"
+    },
+    {
+      "number": 19,
+      "source": "../idle-to-idle/source/19.jpg",
+      "raw_imgen": "../idle-to-idle/edits/19.webp",
+      "corrected": "frames/19.webp"
+    },
+    {
+      "number": 20,
+      "source": "../idle-to-idle/source/20.jpg",
+      "raw_imgen": "../idle-to-idle/edits/20.webp",
+      "corrected": "frames/20.webp"
+    },
+    {
+      "number": 21,
+      "source": "../idle-to-idle/source/21.jpg",
+      "raw_imgen": "../idle-to-idle/edits/21.webp",
+      "corrected": "frames/21.webp"
+    },
+    {
+      "number": 22,
+      "source": "../idle-to-idle/source/22.jpg",
+      "raw_imgen": "../idle-to-idle/edits/22.webp",
+      "corrected": "frames/22.webp"
+    },
+    {
+      "number": 23,
+      "source": "../idle-to-idle/source/23.jpg",
+      "raw_imgen": "../idle-to-idle/edits/23.webp",
+      "corrected": "frames/23.webp"
+    },
+    {
+      "number": 24,
+      "source": "../idle-to-idle/source/24.jpg",
+      "raw_imgen": "../idle-to-idle/edits/24.webp",
+      "corrected": "frames/24.webp"
+    },
+    {
+      "number": 25,
+      "source": "../idle-to-idle/source/25.jpg",
+      "raw_imgen": "../idle-to-idle/edits/25.webp",
+      "corrected": "frames/25.webp"
+    },
+    {
+      "number": 26,
+      "source": "../idle-to-idle/source/26.jpg",
+      "raw_imgen": "../idle-to-idle/edits/26.webp",
+      "corrected": "frames/26.webp"
+    },
+    {
+      "number": 27,
+      "source": "../idle-to-idle/source/27.jpg",
+      "raw_imgen": "../idle-to-idle/edits/27.webp",
+      "corrected": "frames/27.webp"
+    },
+    {
+      "number": 28,
+      "source": "../idle-to-idle/source/28.jpg",
+      "raw_imgen": "../idle-to-idle/edits/28.webp",
+      "corrected": "frames/28.webp"
+    },
+    {
+      "number": 29,
+      "source": "../idle-to-idle/source/29.jpg",
+      "raw_imgen": "../idle-to-idle/edits/29.webp",
+      "corrected": "frames/29.webp"
+    },
+    {
+      "number": 30,
+      "source": "../idle-to-idle/source/30.jpg",
+      "raw_imgen": "../idle-to-idle/edits/30.webp",
+      "corrected": "frames/30.webp"
+    },
+    {
+      "number": 31,
+      "source": "../idle-to-idle/source/31.jpg",
+      "raw_imgen": "../idle-to-idle/edits/31.webp",
+      "corrected": "frames/31.webp"
+    },
+    {
+      "number": 32,
+      "source": "../idle-to-idle/source/32.jpg",
+      "raw_imgen": "../idle-to-idle/edits/32.webp",
+      "corrected": "frames/32.webp"
+    },
+    {
+      "number": 33,
+      "source": "../idle-to-idle/source/33.jpg",
+      "raw_imgen": "../idle-to-idle/edits/33.webp",
+      "corrected": "frames/33.webp"
+    },
+    {
+      "number": 34,
+      "source": "../idle-to-idle/source/34.jpg",
+      "raw_imgen": "../idle-to-idle/edits/34.webp",
+      "corrected": "frames/34.webp"
+    },
+    {
+      "number": 35,
+      "source": "../idle-to-idle/source/35.jpg",
+      "raw_imgen": "../idle-to-idle/edits/35.webp",
+      "corrected": "frames/35.webp"
+    },
+    {
+      "number": 36,
+      "source": "../idle-to-idle/source/36.jpg",
+      "raw_imgen": "../idle-to-idle/edits/36.webp",
+      "corrected": "frames/36.webp"
+    },
+    {
+      "number": 37,
+      "source": "../idle-to-idle/source/37.jpg",
+      "raw_imgen": "../idle-to-idle/edits/37.webp",
+      "corrected": "frames/37.webp"
+    },
+    {
+      "number": 38,
+      "source": "../idle-to-idle/source/38.jpg",
+      "raw_imgen": "../idle-to-idle/edits/38.webp",
+      "corrected": "frames/38.webp"
+    },
+    {
+      "number": 39,
+      "source": "../idle-to-idle/source/39.jpg",
+      "raw_imgen": "../idle-to-idle/edits/39.webp",
+      "corrected": "frames/39.webp"
+    },
+    {
+      "number": 40,
+      "source": "../idle-to-idle/source/40.jpg",
+      "raw_imgen": "../idle-to-idle/edits/40.webp",
+      "corrected": "frames/40.webp"
+    }
+  ]
+}

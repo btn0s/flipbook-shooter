@@ -1,0 +1,37 @@
+{
+  "model": "gemini-3.1-flash-image",
+  "referenceCrop": [
+    336,
+    252,
+    864,
+    540
+  ],
+  "jobs": [
+    {
+      "pose": "hip",
+      "job": "cf7e49dd-e549-46a7-8964-42d484f2f89b",
+      "sources": [
+        "references/hip.png"
+      ],
+      "prompt": "Exact pixel-art paintover of this photographed first-person game sprite. Match its placement and camera crop exactly. Render the rifle, fingers and sleeve in gritty 1990s digitized shooter pixel art: hard chunky square pixel clusters, cold blue-gray gunmetal, nearly black navy recesses, tarnished pale steel glints, dusty olive and sand canvas, restrained ordered two-tone dithering in shadow transitions. Strong worn material texture, realistically proportioned. Limit the palette to about twenty muted colors. Draw the subject at about 210 pixels wide then enlarge with nearest-neighbor. Preserve the round rear sight opening, front sight, individual rail ridges and grip silhouette as positioned in the photograph. Keep the plain warm gray background. No lettering, HUD or new objects."
+    },
+    {
+      "pose": "hip-mid",
+      "job": "d85fddca-68f8-4eb0-9ab3-37e52c8da727",
+      "sources": [
+        "references/hip-mid.png",
+        "gritty-pixels/raw/hip.webp"
+      ],
+      "prompt": "Exact pixel-art paintover of this photographed first-person game sprite. Match its placement and camera crop exactly. Render the rifle, fingers and sleeve in gritty 1990s digitized shooter pixel art: hard chunky square pixel clusters, cold blue-gray gunmetal, nearly black navy recesses, tarnished pale steel glints, dusty olive and sand canvas, restrained ordered two-tone dithering in shadow transitions. Strong worn material texture, realistically proportioned. Limit the palette to about twenty muted colors. Draw the subject at about 210 pixels wide then enlarge with nearest-neighbor. Preserve the round rear sight opening, front sight, individual rail ridges and grip silhouette as positioned in the photograph. Keep the plain warm gray background. No lettering, HUD or new objects. The first image is the exact pose and framing for this frame. The second image supplies the pixel palette, dither density and rendering treatment only."
+    },
+    {
+      "pose": "breath",
+      "job": "f9ccfb67-7bb9-4ea7-af1b-80fa3e3d25fc",
+      "sources": [
+        "references/breath.png",
+        "gritty-pixels/raw/hip.webp"
+      ],
+      "prompt": "Exact pixel-art paintover of this photographed first-person game sprite. Match its placement and camera crop exactly. Render the rifle, fingers and sleeve in gritty 1990s digitized shooter pixel art: hard chunky square pixel clusters, cold blue-gray gunmetal, nearly black navy recesses, tarnished pale steel glints, dusty olive and sand canvas, restrained ordered two-tone dithering in shadow transitions. Strong worn material texture, realistically proportioned. Limit the palette to about twenty muted colors. Draw the subject at about 210 pixels wide then enlarge with nearest-neighbor. Preserve the round rear sight opening, front sight, individual rail ridges and grip silhouette as positioned in the photograph. Keep the plain warm gray background. No lettering, HUD or new objects. The first image is the exact pose and framing for this frame. The second image supplies the pixel palette, dither density and rendering treatment only."
+    }
+  ]
+}

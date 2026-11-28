@@ -1,0 +1,25 @@
+{
+  "poses": [
+    "ready",
+    "level",
+    "up",
+    "low",
+    "reload",
+    "mag",
+    "pistol",
+    "pistolReload",
+    "knife",
+    "stride",
+    "throw",
+    "crouch",
+    "rifleAds",
+    "pistolAds",
+    "sprintRifle",
+    "sprintPistol",
+    "sprintKnife"
+  ],
+  "directions": 8,
+  "width": 2.16,
+  "height": 2.16,
+  "floor": 0.08
+}
