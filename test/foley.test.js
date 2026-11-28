@@ -66,6 +66,15 @@ test("wrapped yaw and small aim adjustments stay quiet; a planted turn and landi
   );
 });
 
+test("a stationary half-turn does not queue a second shuffle after the turn ends", () => {
+  const foley = new PerformerFoley("spice-court", base, 0);
+  const events = [];
+  for (let t = 50; t <= 1000; t += 50) {
+    foley.update({...base, yaw: Math.PI}, t, e => events.push(e.sample));
+  }
+  assert.deepEqual(events, ["stone-pivot"]);
+});
+
 test("reload exposures fire once and interrupt cleanly", () => {
   const f = new PerformerFoley("quarry", base, 0),
     events = [];

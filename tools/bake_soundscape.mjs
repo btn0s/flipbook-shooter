@@ -7,8 +7,8 @@ import { execFileSync } from "node:child_process";
 
 const studio = path.resolve(process.argv[2]);
 const lib = file => import(pathToFileURL(path.join(studio, file)));
-const { renderSound } = await lib("engine/render.ts");
-const { FootstepWalker, contactSamples } = await lib("engine/footsteps.ts");
+const { renderSound, activeRms } = await lib("engine/render.ts");
+const { renderRecording } = await lib("engine/recording.ts");
 const revision = execFileSync("git", ["-C", studio, "rev-parse", "HEAD"], {encoding:"utf8"}).trim();
 const output = fileURLToPath(new URL("../public/sound/", import.meta.url));
 const stage = fs.mkdtempSync(path.join(os.tmpdir(), "field-sound-bake-"));
@@ -57,26 +57,68 @@ async function cue(key, id, params = {}, count = 3, region) {
   }
 }
 
-try {
-  // Rugs are laid directly on stone. Their soft sole contact is damped again in the game mixer.
-  for (const [surface, stride, landing] of [
-    ["stone","concrete","concrete"], ["gravel","gravel","loose-gravel"],
-    ["metal","metal-stairs","hollow-metal"], ["wood","hardwood","wood-planks"],
-    ["dirt","sand","dune-sand"], ["rug","concrete","concrete"],
-  ]) {
-    for (const [action,gait] of [["walk","walk"],["run","sprint"],["pivot","walk"]]) {
-      const key = surface + "-" + action, recipe = await load(key,"stride-" + stride);
-      const walker = new FootstepWalker(109);
-      // Interleave separate left and right take pools. The replicated foot chooses parity.
-      for (let i = 0; i < Math.min(8, recipe.takeCount - recipe.takeCount % 2); i++) {
-        const foot = i % 2 ? "right" : "left";
-        const hit = walker.plant(recipe, {foot, gait, footwear:"boot", weight:surface === "rug" ? .40 : .67,
-          motion:action === "pivot" ? "pivot" : "steady"});
-        add(key, contactSamples(hit, rate));
-      }
-    }
-    await cue(surface+"-land", landing+"-short-hop-landing", {weight:surface === "rug" ? .3 : .74}, 3, [.072,.54]);
+// Keep the weight of the same boot across surfaces. The upper frequencies
+// come from a short recording of the floor being struck or brushed.
+async function bakeBoots() {
+  async function recording(name) {
+    const {default: clip} = await lib("recipes/_recordings/" + name + ".ts");
+    recordings.set(clip.credit.url, clip.credit);
+    return clip;
   }
+  const heel = await recording("natural-planks");
+  const grit = await recording("natural-gravel-drag");
+  for (const [surface, file, cutoff, level] of [
+    ["stone","natural-concrete",2800,-25], ["wood","natural-planks",3350,-25],
+    ["gravel","natural-gravel",5100,-26], ["dirt","dry-sand-footstep",2300,-27],
+    ["metal","natural-metal",4800,-24], ["rug","natural-concrete",1000,-29],
+  ]) {
+    const floor = await recording(file);
+    const dryShuffle = surface === "stone" || surface === "gravel" ? grit : floor;
+    for (const [action, seconds, speed, gainDb] of [
+      ["walk",.195,.96,0], ["run",.155,1.08,2], ["pivot",.135,.88,-6], ["land",.285,.91,3],
+    ]) {
+      const key = surface + "-" + action;
+      const shuffle = action === "pivot";
+      const texture = shuffle ? dryShuffle : floor;
+      sources[key] = {render:"dry boot contact", recordings:[...new Set([heel.credit.url, texture.credit.url])]};
+      const recipe = {
+        id:key, params:{}, loopable:false, durationSec:seconds, targetRmsDbfs:level + gainDb,
+        render(ctx, {seed}) {
+          const out = new Float32Array(ctx.frames);
+          // Balance each recorded take before layering, so one loud toe scrape
+          // cannot overpower a quiet heel when the take changes.
+          function layer(clip, take, gain, hz, offset, length, start = 0) {
+            const count = Math.min(ctx.frames - offset, Math.round(length * rate));
+            const data = renderRecording({...ctx, frames:count}, clip, {
+              seed:take, speed, cutoffHz:hz, startSec:start,
+            });
+            const scale = gain / Math.max(.001, activeRms(data, rate));
+            for (let i = 0; i < count; i++) {
+              const envelope = Math.min(1, i / (rate * .002), (count - 1 - i) / (rate * .045));
+              out[offset + i] += data[i] * scale * envelope;
+            }
+          }
+          layer(heel,seed,shuffle ? .24 : .85,360,0,seconds * .78);
+          layer(texture,seed,shuffle ? .7 : .60,shuffle ? cutoff * .68 : cutoff,
+            Math.round(rate * .009), action === "land" ? .155 : seconds - .012,
+            shuffle && texture === grit ? .065 : 0);
+          if (action === "land") {
+            const second = Math.round(rate * (.034 + (seed % 4) * .004));
+            layer(heel,seed + 1,.65,440,second,.18);
+            layer(floor,seed + 1,.25,cutoff * .72,second,.16);
+          }
+          return out;
+        },
+      };
+      // Even / odd slots are the alternating foot pools used by PerformerFoley.
+      const takes = Math.min(10, Math.max(heel.takes.length, texture.takes.length));
+      for (let n = 0; n < takes - takes % 2; n++) add(key, renderSound(recipe, {seed:n}, rate));
+    }
+  }
+}
+
+try {
+  await bakeBoots();
   for (const [key,id,params] of [
     ["shutter","wind-pumping-a-loose-shutter-loop",{intensity:.33}],
     ["sparrows","sparrows-in-a-garden-hedge-loop",{intensity:.43}],

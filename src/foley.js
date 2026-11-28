@@ -41,6 +41,7 @@ export class PerformerFoley {
     this.x = pose.x;
     this.z = pose.z;
     this.footYaw = pose.yaw;
+    this.lastYaw = pose.yaw;
     this.grounded = true;
     this.gait = new OperatorGait();
     this.serial = 0;
@@ -108,15 +109,15 @@ export class PerformerFoley {
         }
       } else {
         const twist = angle(p.yaw - this.footYaw);
-        if (Math.abs(twist) > 0.84 && now - this.lastPivot >= 240) {
+        if (p.yaw !== this.lastYaw && Math.abs(twist) > Math.PI / 3 && now - this.lastPivot >= 320) {
           contact("pivot", p.crouch ? 0.32 : 0.65);
-          this.footYaw +=
-            Math.sign(twist) * Math.min(Math.PI / 2, Math.abs(twist));
+          this.footYaw = p.yaw;
           this.lastPivot = now;
         }
       }
     }
     this.grounded = grounded;
+    this.lastYaw = p.yaw;
 
     if (p.weapon !== this.weapon || p.action !== this.action) {
       this.action = p.action;

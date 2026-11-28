@@ -38,7 +38,7 @@ Forward jogs and sprints use registered, whole-body run sheets. The replicated f
 
 ## Multiplayer audio
 
-Movement sounds follow the distance a player actually travels. Crouching softens the contact, running changes the take and cadence, and turning far enough at a standstill produces a foot shuffle. Each alternating foot samples the map beneath it. Switchyard distinguishes dirt, ballast, rails and sleepers. Spice Court uses stone footsteps on its blockout surfaces. The quarry distinguishes compacted dirt and gravel.
+Movement sounds follow the distance a player actually travels. Crouching softens the contact, running changes the take and cadence, and turning far enough at a standstill produces a foot shuffle. The boot bank layers a short hiking-boot heel with a recorded surface contact. A pivot uses a quiet sole brush, and a landing uses two staggered contacts. Each alternating foot samples the map beneath it. Switchyard distinguishes dirt, ballast, rails and sleepers. Spice Court uses stone footsteps on its blockout surfaces. The quarry distinguishes compacted dirt and gravel.
 
 The server broadcasts each contact, reload exposure and equipment change with its world position and sample variation. Nearby players hear the same take. The shooter hears immediate local fire. The mixer follows the listening camera, pans world sources with HRTF, rolls them off with distance and muffles them behind solid cover. Each map has two fixed ambience sources phase-aligned to match time. The planted device beeps progressively faster.
 

@@ -2,30 +2,170 @@
   "studio": "https://github.com/LuminaBench/lumina-sfx",
   "revision": "81939e56b880532b2cb094954a50c5aa7a2ea302",
   "recipes": {
-    "stone-walk": "stride-concrete",
-    "stone-run": "stride-concrete",
-    "stone-pivot": "stride-concrete",
-    "stone-land": "concrete-short-hop-landing",
-    "gravel-walk": "stride-gravel",
-    "gravel-run": "stride-gravel",
-    "gravel-pivot": "stride-gravel",
-    "gravel-land": "loose-gravel-short-hop-landing",
-    "metal-walk": "stride-metal-stairs",
-    "metal-run": "stride-metal-stairs",
-    "metal-pivot": "stride-metal-stairs",
-    "metal-land": "hollow-metal-short-hop-landing",
-    "wood-walk": "stride-hardwood",
-    "wood-run": "stride-hardwood",
-    "wood-pivot": "stride-hardwood",
-    "wood-land": "wood-planks-short-hop-landing",
-    "dirt-walk": "stride-sand",
-    "dirt-run": "stride-sand",
-    "dirt-pivot": "stride-sand",
-    "dirt-land": "dune-sand-short-hop-landing",
-    "rug-walk": "stride-concrete",
-    "rug-run": "stride-concrete",
-    "rug-pivot": "stride-concrete",
-    "rug-land": "concrete-short-hop-landing",
+    "stone-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "stone-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "stone-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/Nox_Sound/sounds/556002/"
+      ]
+    },
+    "stone-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "wood-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/"
+      ]
+    },
+    "wood-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/"
+      ]
+    },
+    "wood-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/"
+      ]
+    },
+    "wood-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/"
+      ]
+    },
+    "gravel-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/Nox_Sound/sounds/556002/"
+      ]
+    },
+    "gravel-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/Nox_Sound/sounds/556002/"
+      ]
+    },
+    "gravel-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/Nox_Sound/sounds/556002/"
+      ]
+    },
+    "gravel-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/Nox_Sound/sounds/556002/"
+      ]
+    },
+    "dirt-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/BrendanSound12/sounds/445155/"
+      ]
+    },
+    "dirt-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/BrendanSound12/sounds/445155/"
+      ]
+    },
+    "dirt-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/BrendanSound12/sounds/445155/"
+      ]
+    },
+    "dirt-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/BrendanSound12/sounds/445155/"
+      ]
+    },
+    "metal-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/IENBA/sounds/698697/"
+      ]
+    },
+    "metal-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/IENBA/sounds/698697/"
+      ]
+    },
+    "metal-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/IENBA/sounds/698697/"
+      ]
+    },
+    "metal-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/IENBA/sounds/698697/"
+      ]
+    },
+    "rug-walk": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "rug-run": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "rug-pivot": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
+    "rug-land": {
+      "render": "dry boot contact",
+      "recordings": [
+        "https://freesound.org/people/Fission9/sounds/521589/",
+        "https://freesound.org/people/sturmankin/sounds/272253/"
+      ]
+    },
     "loop-shutter": "wind-pumping-a-loose-shutter-loop",
     "loop-sparrows": "sparrows-in-a-garden-hedge-loop",
     "loop-diesel": "diesel-truck-idle-loop",
@@ -69,30 +209,9 @@
   },
   "recordings": [
     {
-      "title": "concrete_17a_boots_walk.wav",
-      "author": "sturmankin",
-      "url": "https://freesound.org/people/sturmankin/sounds/272253/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-21"
-    },
-    {
-      "title": "Walking on wet asphalt",
-      "author": "SpinOpel",
-      "url": "https://freesound.org/people/SpinOpel/sounds/835102/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-21"
-    },
-    {
-      "title": "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav",
-      "author": "Nox_Sound",
-      "url": "https://freesound.org/people/Nox_Sound/sounds/495390/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-21"
-    },
-    {
-      "title": "SQUEEKY SNEAKERS ON TILE",
-      "author": "klangfabrik",
-      "url": "https://freesound.org/people/klangfabrik/sounds/479138/",
+      "title": "Hiking Boot Footsteps on Wooden Planks",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521589/",
       "license": "CC0-1.0",
       "verifiedOn": "2026-11-21"
     },
@@ -104,30 +223,9 @@
       "verifiedOn": "2026-11-21"
     },
     {
-      "title": "Footsteps on Metal",
-      "author": "IENBA",
-      "url": "https://freesound.org/people/IENBA/sounds/698697/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-21"
-    },
-    {
-      "title": "Metal Stairs Foot Steps",
-      "author": "sagamusix",
-      "url": "https://freesound.org/people/sagamusix/sounds/452421/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-24"
-    },
-    {
-      "title": "Footsteps on wood floor",
-      "author": "IENBA",
-      "url": "https://freesound.org/people/IENBA/sounds/485421/",
-      "license": "CC0-1.0",
-      "verifiedOn": "2026-11-24"
-    },
-    {
-      "title": "Hiking Boot Footsteps on Wooden Planks",
-      "author": "Fission9",
-      "url": "https://freesound.org/people/Fission9/sounds/521589/",
+      "title": "concrete_17a_boots_walk.wav",
+      "author": "sturmankin",
+      "url": "https://freesound.org/people/sturmankin/sounds/272253/",
       "license": "CC0-1.0",
       "verifiedOn": "2026-11-21"
     },
@@ -139,9 +237,9 @@
       "verifiedOn": "2026-11-21"
     },
     {
-      "title": "Digging in wet course sand (1)",
-      "author": "f3bbbo",
-      "url": "https://freesound.org/people/f3bbbo/sounds/651292/",
+      "title": "Footsteps on Metal",
+      "author": "IENBA",
+      "url": "https://freesound.org/people/IENBA/sounds/698697/",
       "license": "CC0-1.0",
       "verifiedOn": "2026-11-21"
     },
@@ -317,6 +415,13 @@
       "title": "Microwave Beeps",
       "author": "joe_anderson22",
       "url": "https://freesound.org/people/joe_anderson22/sounds/389214/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "title": "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/495390/",
       "license": "CC0-1.0",
       "verifiedOn": "2026-11-21"
     },
