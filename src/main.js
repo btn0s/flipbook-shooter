@@ -212,14 +212,15 @@ async function boot() {
   }
   function readPose() {
     const {x,y,z} = camera.position;
-    return {x,y,z,yaw:player.yaw,pitch:player.pitch + player.recoilPitch,
+    return {x,y,z,yaw:player.yaw,pitch:player.pitch,
       weapon: byWeapon.get(graph.weapon), action:throwing.phase==="throwing"?"throw":graph.state,
       grounded:player.height===0,reloadFrame:graph.state==="reload"?graph.index:undefined,
       aim:!!graph.sighted,crouch:player.eye<1.4,use:active && (player.keys.has("KeyE") || pad.held("use"))};
   }
   const byWeapon = new Map(slots.map(slot=>[slot.graph.weapon,slot.id]));
   function spawnAt(p) {
-    release(); player.reset(); camera.position.set(p.x,p.y,p.z);player.yaw=p.yaw;player.pitch=p.pitch;player.applyView();
+    shotMuzzles.clear();
+    release(); player.reset(parseInt(p.id.slice(0, 2), 16) + net.state.round); camera.position.set(p.x,p.y,p.z);player.yaw=p.yaw;player.pitch=p.pitch;player.applyView();
     film.plate.visible=false;film.setFlash(0);throwing.reset();quickPending=false;weaponTimeMs=0;
     for(const slot of loadout)slot.graph.reset?.();
     selected=lastGun=loadout[0];({film,graph}=selected);graph.stowRequested=false;graph.enter("idle");
@@ -258,7 +259,7 @@ async function boot() {
             voice:"handling", x, y, z, level:1.15, sequence:e.round});
         }
       }
-      if (e.impact && (e.id!==p.id || e.kind==="slash")) {
+      if (e.impact) {
         const {position,normal,surface} = e.impact;
         effects.surfaceImpact(new T.Vector3(...position),new T.Vector3(...normal),surface);
       }
@@ -271,7 +272,11 @@ async function boot() {
         const [x,y,z]=e.start;
         const shot=e.kind==="shot";
         soundscape.play({x,y,z,sequence:e.sequence,sample:shot?e.weapon+"-shot":"knife-swing",voice:shot?"report":"swing"});
-        if(shot && e.end) effects.tracer(new T.Vector3(...e.start),new T.Vector3(...e.end));
+      }
+      if (e.kind === "shot" && e.start && e.end) {
+        const start = e.id === p.id ? shotMuzzles.get(e.sequence) : null;
+        if (start) shotMuzzles.delete(e.sequence);
+        effects.tracer(start ?? new T.Vector3(...e.start), new T.Vector3(...e.end));
       }
     }
   }
@@ -291,6 +296,7 @@ async function boot() {
     el("weaponstate").textContent = label;
   }
   let attackTake = 0;
+  const shotMuzzles = new Map();
   function sound(plate) {
     soundscape.play({sample:byWeapon.get(graph.weapon)+"-shot",voice:"report",sequence:attackTake},true);
     if (plate) platePing();
@@ -323,19 +329,36 @@ async function boot() {
       if (graph === knife.graph) film.coverViewport();
     }
   }
+  function stance() {
+    return {speed: player.velocity.length(), crouch: player.eye < 1.4};
+  }
   function fire() {
     attackTake = (attackTake + 1) & 65535;
+    const weapon = graph.weapon;
+    const direction = player.gunfire.shoot(weapon.ballistics, graph.timeMs, stance(), player.yaw, player.pitch);
     camera.updateMatrixWorld();
     ray.setFromCamera(center, camera);
-    const hit = ray.intersectObjects(
-      shootable,
-      false,
-    )[0];
-    if (online) net.send("attack",{...readPose(),sequence:attackTake,yaw:camera.rotation.y,pitch:camera.rotation.x,range:arena.graybox ? 100 : hit?.distance ?? 100});
-    player.kick(graph.weapon.recoil, graph.sighted);
+    ray.ray.direction.fromArray(direction);
+    const hit = ray.intersectObjects(shootable, false)[0];
+    if (online) net.send("attack", {...readPose(), sequence: attackTake,
+      shotClock: graph.timeMs, frameAge: weaponTimeMs - graph.timeMs,
+      range: arena.graybox ? 100 : hit?.distance ?? 100});
+    player.kickback = Math.min(.16, player.kickback + weapon.kickback);
+    player.updatePunch(graph.timeMs);
     showWeapon();
-    const visibleHit = online ? peers.firstHit(ray.ray, hit) : hit;
-    effects.fire(camera, film, graph.sighted ? graph.weapon.ads : graph.weapon.hip, ray.ray, visibleHit, rack.plates.has(hit?.object));
+    const sockets = graph.sighted ? weapon.ads : weapon.hip;
+    const muzzle = effects.fire(camera, film, sockets);
+    if (online) {
+      shotMuzzles.set(attackTake, muzzle);
+      if (shotMuzzles.size > 32) shotMuzzles.delete(shotMuzzles.keys().next().value);
+    } else {
+      effects.tracer(muzzle, hit?.point ?? ray.ray.at(55, new T.Vector3()));
+    }
+    // Dressed scenes have additional client-side scenery. The blockout's
+    // impact point and normal come back from the same trace that dealt damage.
+    if (hit && (!online || !arena.graybox) && !hit.object.userData.panel &&
+        (!online || !peers.firstHit(ray.ray, hit)?.avatar))
+      effects.impact(hit, ray.ray.direction, rack.plates.has(hit.object));
     const confirmed = rack.knockDown(hit?.object);
     if (confirmed) hitTime = 0.14;
     sound(confirmed);
@@ -501,18 +524,23 @@ async function boot() {
       graph.trigger(firing && !waitForFireRelease && !(online && (player.keys.has("KeyE") || pad.held("use"))));
       const turnRate = graph.sighted ? 1.65 : 3.2;
       player.turn(pad.lookX * turnRate * dt, pad.lookY * turnRate * dt);
-      player.recover(Math.min(realDt, 0.2));
+      player.kickback *= Math.exp(-17 * realDt);
       graph.sprinting = player.step(dt, graph.sighted, pad, graph.canSprint);
       motion.advance(player, graph.sprinting, dt);
 
-      advanceWeapon(Math.min(realDt * 1000, 200));
+      const weaponStep = Math.min(realDt * 1000, 200);
+      player.gunfire.ground(player.height === 0, weaponTimeMs);
+      advanceWeapon(weaponStep);
+      player.updatePunch(weaponTimeMs);
       if (!online) {
         practiceFoley.update(readPose(), now, e=>soundscape.play(e,true));
       }
       if(online && now-lastPublish>=50){net.send("pose",readPose());lastPublish=now;}
       hud();
       el("reticle").hidden = graph.sighted && hitTime === 0;
-      const gap = Math.round(3 + player.velocity.length() * .65 + Math.min(4, player.height * 5) + Math.abs(player.recoilPitch) * 80);
+      const gun = graph.weapon.ballistics;
+      const cone = gun ? gun.spread + player.gunfire.inaccuracy(gun, weaponTimeMs, stance()) : 0;
+      const gap = Math.max(3, Math.round(cone * innerHeight * camera.projectionMatrix.elements[5] / 2));
       el("reticle").style.setProperty("--gap", gap + "px");
       el("reticle").classList.toggle("hit", hitTime > 0);
     }

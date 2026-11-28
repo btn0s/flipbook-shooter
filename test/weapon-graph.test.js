@@ -38,21 +38,21 @@ test("1911 follows rapid taps in hip fire and ADS, buffering one early tap", () 
     assert.deepEqual(shots, [240]);
     graph.trigger(false);
 
-    for (const interval of [100, 83, 95, 55]) {
-      graph.trigger(true);
-      graph.trigger(false);
-      graph.advance(interval);
-    }
-    graph.trigger(true);
-    graph.trigger(false);
-    graph.advance(24);
-    assert.deepEqual(shots, [240, 740, 840, 923, 1018]);
+    const tap = () => { graph.trigger(true); graph.trigger(false); };
+    tap();
+    graph.advance(75);
+    tap();
+    graph.advance(74);
+    assert.deepEqual(shots, [240, 740]);
     graph.advance(1);
-    assert.deepEqual(shots, [240, 740, 840, 923, 1018, 1098]);
+    assert.deepEqual(shots, [240, 740, 890]);
+    graph.advance(220);
+    tap();
+    graph.advance(0);
+    assert.equal(shots.at(-1), 1110);
     for (let i = 0; i < 4; i++) {
-      graph.trigger(true);
-      graph.trigger(false);
-      graph.advance(80);
+      tap();
+      graph.advance(150);
     }
     assert.equal(graph.ammo, 0);
     assert.equal(shots.length, 8);

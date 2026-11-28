@@ -1,3 +1,4 @@
+import { Gunfire } from "../src/source-fire.js";
 import { EventEmitter } from "node:events";
 import { floorAt, stepHeight, walkFloor, blocksBody, mapObstacles, ceilingAt } from "../src/walk-surfaces.js";
 import { randomUUID } from "node:crypto";
@@ -153,7 +154,10 @@ export class Match extends EventEmitter {
       useAt: null,
       lastPose: now,
       budget: 0.6,
-      lastShot: 0,
+      lastShot: -Infinity,
+      gunClock: -Infinity,
+      gunOffset: 0,
+      gunfire: new Gunfire(parseInt(p.id.slice(0, 2), 16) + this.round),
       grenades: 1,
       reload: null,
     });
@@ -263,8 +267,10 @@ export class Match extends EventEmitter {
       p.weapon = m.weapon;
       p.action = m.action;
     }
+    const grounded = m.grounded !== false && p.y <= p.ground + 1.71;
+    p.gunfire.ground(grounded, now);
     p.foley.update({
-      ...p, grounded: m.grounded !== false && p.y <= p.ground + 1.71,
+      ...p, grounded,
       reloadFrame: m.reloadFrame,
     }, now, event => this.events.push(event));
     p.use = !!m.use;
@@ -311,13 +317,32 @@ export class Match extends EventEmitter {
     )
       return;
     const interval = melee ? 420 : 60000 / w.firing.roundsPerMinute;
-    if (now < p.lastShot + interval - 15 || (!melee && !p.ammo[p.weapon]))
-      return;
-    p.lastShot = now;
-    if (!melee) p.ammo[p.weapon]--;
-    const origin = [p.x, p.y, p.z],
-      c = Math.cos(p.pitch);
-    const dir = [-Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c];
+    // Anchor the gun's simulation clock once per burst. Re-estimating it from
+    // every packet turns network jitter into missing rounds at full auto.
+    let commandAt = now;
+    const timed = !melee && Number.isFinite(m.shotClock);
+    if (timed) {
+      if (m.shotClock <= p.gunClock) return;
+      if (!Number.isFinite(p.gunClock) || now - p.lastShot > 500) {
+        const age = Number.isFinite(m.frameAge) ? clamp(m.frameAge, 0, 200) : 0;
+        p.gunOffset = now - age - m.shotClock;
+      }
+      commandAt = clamp(m.shotClock + p.gunOffset, now - 220, now + 100);
+    }
+    const due = p.lastShot + interval;
+    if (commandAt < due - 15 || (!melee && !p.ammo[p.weapon])) return;
+    if (timed) p.gunClock = m.shotClock;
+    p.lastShot = Math.max(commandAt, due);
+    const origin = [p.x, p.y, p.z];
+    let dir;
+    if (melee) {
+      const c = Math.cos(p.pitch);
+      dir = [-Math.sin(p.yaw) * c, Math.sin(p.pitch), -Math.cos(p.yaw) * c];
+    } else {
+      p.ammo[p.weapon]--;
+      dir = p.gunfire.shoot(w.ballistics, p.lastShot,
+        {speed: p.foley.gait.speed, crouch: p.crouch}, p.yaw, p.pitch);
+    }
     let reach = clamp(m.range, 0, melee ? 2 : 100);
     let cover, contactBox;
     const groundDistance = dir[1]<0 ? -origin[1]/dir[1] : Infinity;
@@ -367,7 +392,7 @@ export class Match extends EventEmitter {
       weapon: p.weapon,
       id: p.id,
       start: origin.map((v, i) => v + dir[i] * 0.65 - (i === 1 ? 0.12 : 0)),
-      end: origin.map((v, i) => v + dir[i] * Math.min(60, reach)),
+      end: origin.map((v, i) => v + dir[i] * reach),
     });
     const damage = melee ? 100 : w.firing.triggerMode === "auto" ? 35 : 42;
     if (!victim && cover?.panel)

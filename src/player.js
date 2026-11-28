@@ -1,3 +1,4 @@
+import { Gunfire } from "./source-fire.js";
 import { floorAt, stepHeight, ceilingAt, blocksBody, walkFloor } from "./walk-surfaces.js";
 import { MathUtils, Vector2 } from "three/webgpu";
 
@@ -17,13 +18,14 @@ export class Player {
     this.obstacles = obstacles;
     this.overheads = obstacles.filter(b => b.base > 0);
   }
-  reset() {
+  reset(seed = 0) {
+    this.gunfire = new Gunfire(seed);
     this.keys.clear();
     this.velocity.set(0, 0);
     this.camera.position.set(0, 1.68, 4);
     this.yaw = 0;
     this.pitch = 0;
-    this.recoilPitch = this.recoilYaw = this.kickback = this.recoilHold = 0;
+    this.recoilPitch = this.recoilYaw = this.kickback = 0;
     this.height = 0;
     this.verticalSpeed = 0;
     this.eye = 1.68;
@@ -37,22 +39,11 @@ export class Player {
     this.yaw -= x;
     this.pitch = MathUtils.clamp(this.pitch - y, -1.42, 1.42);
   }
-  kick(recoil, sighted) {
-    const strength = sighted ? 0.7 : 1;
-    this.recoilPitch = Math.min(this.recoilPitch + recoil.pitch * strength, 0.12, 1.42 - this.pitch);
-    this.recoilYaw = MathUtils.clamp(this.recoilYaw + MathUtils.randFloatSpread(2 * recoil.yaw) * strength, -0.035, 0.035);
-    this.kickback = Math.min(this.kickback + recoil.kickback * strength, 0.16);
-    this.recoilHold = 0.05;
+  updatePunch(now) {
+    const [up, side] = this.gunfire.punchAt(now);
+    this.recoilPitch = MathUtils.degToRad(up);
+    this.recoilYaw = MathUtils.degToRad(side);
     this.applyView();
-  }
-
-  recover(dt) {
-    const decayTime = Math.max(0, dt - this.recoilHold);
-    this.recoilHold = Math.max(0, this.recoilHold - dt);
-    const decay = Math.exp(-7 * decayTime);
-    this.recoilPitch *= decay;
-    this.recoilYaw *= decay;
-    this.kickback *= Math.exp(-17 * dt);
   }
 
   applyView() {

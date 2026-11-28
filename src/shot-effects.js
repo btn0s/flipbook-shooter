@@ -179,7 +179,7 @@ export class ShotEffects {
     }
   }
 
-  fire(camera, film, sockets, ray, hit, plate) {
+  fire(camera, film, sockets) {
     const muzzle = film.socket(sockets.muzzle, 0.74);
     const ejection = film.socket(sockets.ejection, 0.49);
     const flash = this.flash.spawn(muzzle, 0.065);
@@ -209,9 +209,7 @@ export class ShotEffects {
     shell.spin = random(9, 18);
     shell.rest = false;
 
-    const end = hit ? hit.point : ray.at(55, new T.Vector3());
-    this.tracer(muzzle, end);
-    if (hit && !hit.avatar && !hit.object.userData.panel) this.impact(hit, ray.direction, plate);
+    return muzzle;
   }
 
   fragments(piece,event) {
