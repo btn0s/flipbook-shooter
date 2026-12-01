@@ -300,6 +300,15 @@ export class Match extends EventEmitter {
     this.events.push({ kind: "hit", id: shooter, target: p.id });
   }
 
+  canSee(observer, target) {
+    const origin = [observer.x, observer.y, observer.z];
+    const delta = [target.x-observer.x, target.y-.22-observer.y, target.z-observer.z];
+    const length = Math.hypot(...delta);
+    if (!length) return true;
+    const dir = delta.map(v => v/length);
+    return !this.coverBoxes.some(box => rayBox(origin,dir,box,length) < length);
+  }
+
   attack(p, m, now) {
     if (
       (!activePhase(this.phase) && this.phase !== "waiting") ||

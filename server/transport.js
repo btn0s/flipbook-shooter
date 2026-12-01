@@ -2,6 +2,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { getMap } from "../src/maps.js";
 import { Match } from "./match.js";
 
+import { BotSquad } from "./bot-squad.js";
+
 export function attachMatchServer(httpServer) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048 });
   const rooms = new Map();
@@ -15,7 +17,8 @@ export function attachMatchServer(httpServer) {
     }
     sockets.handleUpgrade(request, socket, head, (ws) => {
       ws.mapId = getMap(url.searchParams.get("map")).id;
-      ws.roomKey = ws.mapId + "/" + key.toLowerCase();
+      ws.solo = key.toLowerCase() === "solo-four";
+      ws.roomKey = ws.solo ? Symbol("solo") : ws.mapId + "/" + key.toLowerCase();
       ws.isAlive = true;
       sockets.emit("connection", ws);
     });
@@ -50,6 +53,7 @@ export function attachMatchServer(httpServer) {
           ws.close(1008, "Room full or team unavailable");
           return;
         }
+        if (ws.solo) room.squad = new BotSquad(room, player, now);
         rooms.set(ws.roomKey, room);
         ws.room = room;
         ws.send(JSON.stringify({ type: "joined", id: player.id }));
@@ -63,7 +67,7 @@ export function attachMatchServer(httpServer) {
     ws.on("close", () => {
       if (!player) return;
       room.leave(player, Date.now());
-      if (!room.players.size) rooms.delete(ws.roomKey);
+      if (ws.solo || !room.players.size) rooms.delete(ws.roomKey);
     });
   });
   let ticks = 0;
@@ -72,6 +76,7 @@ export function attachMatchServer(httpServer) {
       snapshots = new Map();
     for (const r of rooms.values()) {
       r.tick(now);
+      r.squad?.update(r, now);
       snapshots.set(r, JSON.stringify(r.snapshot(now)));
     }
     ticks++;

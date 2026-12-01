@@ -13,6 +13,6 @@ export default defineConfig({
       configurePreviewServer: multiplayer,
     },
   ],
-  server: { allowedHosts: [".getbb.app"] },
+  server: { host: "127.0.0.1", allowedHosts: [".getbb.app"] },
   preview: { allowedHosts: [".getbb.app"] },
 });

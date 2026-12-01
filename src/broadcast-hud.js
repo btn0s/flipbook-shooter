@@ -1,7 +1,7 @@
 // The program canvas uses a 1280 × 720 design grid.
 export function graphics(ctx, game, state, cut, time, replayTime, camera, mode, who, map) {
   const ivory = '#fffaf0', amber = '#edd098';
-  const name = id => id === 'usa' ? 'USA' : 'Opposition';
+  const name = id => id === 'usa' ? 'USA' : 'Terrorists';
   ctx.save();
   ctx.scale(ctx.canvas.width / 1280, ctx.canvas.height / 720);
   function type(value, x, y, size, weight = 500, color = ivory, align = 'left') {
@@ -23,7 +23,7 @@ export function graphics(ctx, game, state, cut, time, replayTime, camera, mode, 
     wash(0,365,830,355);
     type(final ? 'FINAL SCORE' : 'SEARCH AND DESTROY',48,522,15,700,amber);
     type(final ? name(state.winner) + ' wins' : map.name,45,599,73,650);
-    type(final ? 'USA   '+state.score.usa+'   /   '+state.score.opposition+'   Opposition' : '2 vs 2    ·    First to four rounds',49,642,22);
+    type(final ? 'USA   '+state.score.usa+'   /   '+state.score.opposition+'   Terrorists' : '2 vs 2    ·    First to four rounds',49,642,22);
     ctx.restore();return;
   }
   const replay = cut.tag === 'replay';
@@ -33,7 +33,7 @@ export function graphics(ctx, game, state, cut, time, replayTime, camera, mode, 
   wash(0,16,295,74);
   type('USA',28,49,19,600);
   type(score.usa+'  –  '+score.opposition,112,49,24,700,ivory,'center');
-  type('Opposition',164,49,19,600);
+  type('Terrorists',164,49,19,600);
   const status = replay ? 'Replay' : state.phase==='result' ? 'Round end' : state.phase==='planted' ? 'Site '+state.bomb.site : clock+':'+String(sec%60).padStart(2,'0');
   type('Round '+state.round+'    /    '+status,28,74,15,500,amber);
   const player=state.players.find(p=>p.id===who);

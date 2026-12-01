@@ -9,7 +9,7 @@ import {
 } from "./arena.js";
 import { Operator } from "./operators.js";
 
-const teamName = (t) => (t === "usa" ? "USA" : "Opposition");
+const teamName = (t) => (t === "usa" ? "USA" : "Terrorists");
 export class MatchView {
   constructor(scene, library) {
     this.scene = scene;

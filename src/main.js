@@ -43,7 +43,17 @@ picker.onchange = () => {
 el("mode-link").textContent = online ? "Practice range" : "Search and Destroy";
 el("mode-link").href = online ? "?practice" : location.pathname;
 el("mode-title").textContent = online ? "Search and Destroy" : "Practice range";
-el("invite").hidden = !online;
+const solo = online && new URLSearchParams(location.search).get("room") === "solo-four";
+const soloLink = new URL(location.pathname, location.href);
+soloLink.searchParams.set("map", arena.id);
+if (solo) {
+  el("mode-title").textContent = "Search and Destroy · 1 vs 4 bots";
+  el("solo-link").textContent = "Multiplayer lobby";
+} else {
+  soloLink.searchParams.set("room", "solo-four");
+}
+el("solo-link").href = soloLink.href;
+el("invite").hidden = !online || solo;
 el("invite").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); el("invite").textContent = "Link copied"; }
   catch { el("note").textContent = location.href; }
